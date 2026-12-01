@@ -48,7 +48,7 @@ from compiler.french_exception_translator import translate_exception
 print(">>> [DEBUG] PARSER IMPORTED", flush=True)
 
 from web.debugger import TraceRunner
-from web.models import db, get_current_academic_year, Chapter, Question, Choice, Problem, TestCase, User, QuizAttempt, ChallengeSubmission, ChallengeAttemptSession, UserBadge, CourseChapter, CourseSection
+from web.models import db, get_current_academic_year, Chapter, Question, Choice, Problem, TestCase, User, QuizAttempt, ChallengeSubmission, ChallengeAttemptSession, UserBadge, CourseChapter, CourseSection, ArenaBot, ArenaTournament, ArenaTournamentMatch, ArenaStudentMatch
 from web.extensions import login_manager, oauth, mail
 from web.sandbox.runner import execute_code
 print(">>> [DEBUG] MODELS AND EXTENSIONS IMPORTED", flush=True)
@@ -271,10 +271,6 @@ def update_last_seen():
 def protect_against_csrf():
     if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
         return None
-        
-    # Exempt chat API from strict CSRF (secured individually by @login_required)
-    if request.path == '/api/chat/message':
-        return None
 
     expected_token = flask_session.get('_csrf_token')
     submitted_token = get_submitted_csrf_token()
@@ -446,6 +442,11 @@ def ensure_schema_migrations():
                         print(f">>> [WARNING] Column {table}.{col} migration warning: {col_err}", flush=True)
                 conn.commit()
             print(">>> [DEBUG] SCHEMA MIGRATIONS VERIFIED OK", flush=True)
+        for arena_table in (ArenaBot.__table__, ArenaTournament.__table__, ArenaTournamentMatch.__table__, ArenaStudentMatch.__table__):
+            try:
+                arena_table.create(engine, checkfirst=True)
+            except Exception as arena_tbl_err:
+                print(f">>> [WARNING] Arena table {arena_table.name} check warning: {arena_tbl_err}", flush=True)
     except Exception as e:
         print(f">>> [WARNING] SCHEMA MIGRATIONS CHECK FAILED (NON-FATAL): {e}", flush=True)
 
@@ -561,6 +562,10 @@ app.register_blueprint(admin_bp)
 # Register Q&A Blueprint
 from web.qa import qa_bp
 app.register_blueprint(qa_bp)
+
+# Register Territory Arena Blueprint
+from web.arena.routes import arena_bp
+app.register_blueprint(arena_bp)
 
 # Correct path to examples and fixtures
 EXAMPLES_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'examples'))
@@ -3658,6 +3663,12 @@ def get_badge_definitions():
         "maitre_listes": {"name": "Maitre des Listes Chainees", "desc": "20 problèmes sur LinkedList", "icon": "fas fa-link", "category": "maitre", "xp": 60, "difficulty": "Medium"},
         "maitre_files": {"name": "Maitre des Files", "desc": "20 problèmes sur Files", "icon": "fas fa-layer-group", "category": "maitre", "xp": 60, "difficulty": "Medium"},
         "maitre_piles": {"name": "Maitre des Piles", "desc": "20 problèmes sur Piles", "icon": "fas fa-bars", "category": "maitre", "xp": 60, "difficulty": "Medium"},
+        # --- Territory Arena Badges ---
+        "arena_first_bot": {"name": "Constructeur de Bot", "desc": "A compilé avec succès son premier bot Territory Arena", "icon": "fas fa-robot", "category": "arena", "title": "🤖 Constructeur de Bot", "xp": 15, "difficulty": "Easy"},
+        "arena_qualified": {"name": "Gladiateur Qualifié", "desc": "A remporté la qualification en 5 matchs contre les bots basiques aléatoires", "icon": "fas fa-shield-alt", "category": "arena", "title": "⚔️ Gladiateur Qualifié", "xp": 30, "difficulty": "Medium"},
+        "arena_podium": {"name": "Podium d'Arène", "desc": "A terminé dans le Top 3 d'un tournoi officiel Territory Arena", "icon": "fas fa-medal", "category": "arena", "title": "🥉 Podium d'Arène", "xp": 40, "difficulty": "Medium"},
+        "arena_champion": {"name": "Champion d'Arène", "desc": "A remporté la 1ère place d'un tournoi officiel Territory Arena", "icon": "fas fa-crown", "category": "arena", "title": "👑 Champion d'Arène", "xp": 60, "difficulty": "Hard"},
+        "arena_slayer_super_hard": {"name": "Briseur d'IA", "desc": "A remporté un tournoi officiel en difficulté Super Difficile (Claude)", "icon": "fas fa-dragon", "category": "arena", "title": "🐉 Briseur d'IA", "xp": 80, "difficulty": "Hard"},
     }
 
 
@@ -4657,6 +4668,7 @@ def api_chat_message():
     except Exception as e:
         db.session.rollback()
         print(f">>> [ERROR] Error saving chat message: {e}", flush=True)
+        return jsonify({'success': False, 'error': "Erreur lors de l'envoi du message"}), 500
 try:
     schedule_global_user_stats_refresh()
 except Exception:

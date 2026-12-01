@@ -12,7 +12,7 @@ import io
 import json
 
 from flask import Blueprint, Response, jsonify, redirect, render_template, request, session, url_for
-from sqlalchemy import case, func
+from sqlalchemy import case, func, select
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
@@ -417,8 +417,8 @@ def stats_insights():
     public_test_cases = TestCase.query.filter_by(is_public=True).count()
     hidden_test_cases = total_test_cases - public_test_cases
 
-    # Problems without hidden tests (efficient via subquery)
-    problems_with_hidden = db.session.query(TestCase.problem_id).filter(TestCase.is_public == False).distinct().subquery()
+    # Problems without hidden tests (efficient via explicit select for SQLAlchemy 2.x)
+    problems_with_hidden = select(TestCase.problem_id).where(TestCase.is_public == False).distinct()
     problems_without_hidden_tests = db.session.query(func.count(Problem.id)).filter(Problem.id.not_in(problems_with_hidden)).scalar() or 0
 
     # Problem Spotlight (efficient aggregation)

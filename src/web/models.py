@@ -1,6 +1,10 @@
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_login import UserMixin
+
+
+def _utcnow_naive():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 db = SQLAlchemy()
 attempt_session_pk_type = db.BigInteger().with_variant(db.Integer, 'sqlite')
@@ -236,8 +240,8 @@ class QAQuestion(db.Model):
     body       = db.Column(db.Text, nullable=False)
     code       = db.Column(db.Text, nullable=True)   # optional code snippet
     vote_score = db.Column(db.Integer, default=0)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=_utcnow_naive)
+    updated_at = db.Column(db.DateTime, default=_utcnow_naive, onupdate=_utcnow_naive)
 
     author  = db.relationship('User', backref=db.backref('qa_questions', lazy=True))
     answers = db.relationship('QAAnswer', backref='question', lazy=True,
@@ -273,3 +277,118 @@ class QAVote(db.Model):
     created_at  = db.Column(db.DateTime, default=datetime.utcnow)
 
     voter = db.relationship('User', backref=db.backref('qa_votes', lazy=True))
+
+
+# ── Territory Arena Module ────────────────────────────────────────────────────
+
+class ArenaBot(db.Model):
+    __tablename__ = 'arena_bots'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    name = db.Column(db.String(100), nullable=False)
+    strategy_note = db.Column(db.String(255), nullable=True, default='')
+    source_code = db.Column(db.Text, nullable=True)
+    code_hash = db.Column(db.String(64), nullable=False, default='')
+    is_official = db.Column(db.Boolean, default=False, nullable=False, index=True)
+    is_benchmark = db.Column(db.Boolean, default=False, nullable=False, index=True)
+    difficulty_tier = db.Column(db.String(20), nullable=True, index=True)
+    engine_kind = db.Column(db.String(20), default='algo', nullable=False)
+    builtin_key = db.Column(db.String(50), nullable=True)
+    compiled_ok = db.Column(db.Boolean, default=False, nullable=False)
+    compile_errors_json = db.Column(db.Text, nullable=True)
+    is_qualified = db.Column(db.Boolean, default=False, nullable=False)
+    qualified_code_hash = db.Column(db.String(64), nullable=True)
+    qualification_summary_json = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=_utcnow_naive)
+    updated_at = db.Column(db.DateTime, default=_utcnow_naive, onupdate=_utcnow_naive)
+
+    owner = db.relationship('User', backref=db.backref('arena_bots', lazy=True, cascade='all, delete-orphan'))
+
+    @property
+    def effectively_qualified(self):
+        if self.is_benchmark:
+            return True
+        return bool(
+            self.compiled_ok
+            and self.is_qualified
+            and self.qualified_code_hash
+            and self.qualified_code_hash == self.code_hash
+        )
+
+
+class ArenaTournament(db.Model):
+    __tablename__ = 'arena_tournaments'
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    created_by_user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    status = db.Column(db.String(20), default='draft', nullable=False, index=True)
+    study_year_filter = db.Column(db.String(50), nullable=True)
+    difficulty_tier = db.Column(db.String(20), default='medium', nullable=False)
+    selected_ai_bot_ids_json = db.Column(db.Text, nullable=True)
+    selected_student_bot_ids_json = db.Column(db.Text, nullable=True)
+    rows = db.Column(db.Integer, default=20, nullable=False)
+    cols = db.Column(db.Integer, default=20, nullable=False)
+    grid_shape = db.Column(db.String(20), default='square', nullable=False)
+    max_turns = db.Column(db.Integer, default=120, nullable=False)
+    wall_density = db.Column(db.Float, default=0.06, nullable=False)
+    seed = db.Column(db.Integer, default=2026, nullable=False)
+    execution_mode = db.Column(db.String(20), default='parallel', nullable=False)
+    standings_json = db.Column(db.Text, nullable=True)
+    summary_json = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    started_at = db.Column(db.DateTime, nullable=True)
+    completed_at = db.Column(db.DateTime, nullable=True)
+
+    matches = db.relationship(
+        'ArenaTournamentMatch',
+        backref='tournament',
+        lazy=True,
+        cascade='all, delete-orphan',
+        order_by='ArenaTournamentMatch.id.asc()'
+    )
+
+
+class ArenaTournamentMatch(db.Model):
+    __tablename__ = 'arena_tournament_matches'
+
+    id = db.Column(db.Integer, primary_key=True)
+    tournament_id = db.Column(db.Integer, db.ForeignKey('arena_tournaments.id'), nullable=False, index=True)
+    match_uid = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    stage = db.Column(db.String(20), nullable=False)
+    battle_index = db.Column(db.Integer, default=0, nullable=False)
+    iter_num = db.Column(db.Integer, default=1, nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    players_json = db.Column(db.Text, nullable=True)
+    standings_json = db.Column(db.Text, nullable=True)
+    replay_gzip = db.Column(db.LargeBinary, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class ArenaStudentMatch(db.Model):
+    __tablename__ = 'arena_student_matches'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    bot_id = db.Column(db.Integer, db.ForeignKey('arena_bots.id'), nullable=True, index=True)
+    bot_name = db.Column(db.String(100), nullable=False, default='')
+    match_type = db.Column(db.String(20), nullable=False, default='practice', index=True)
+    match_uid = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    title = db.Column(db.String(200), nullable=False)
+    grid_shape = db.Column(db.String(20), nullable=False, default='square')
+    rows = db.Column(db.Integer, nullable=False, default=20)
+    cols = db.Column(db.Integer, nullable=False, default=20)
+    wall_density = db.Column(db.Float, nullable=False, default=0.06)
+    turns_played = db.Column(db.Integer, nullable=False, default=0)
+    opponents_json = db.Column(db.Text, nullable=True)
+    student_rank = db.Column(db.Integer, nullable=False, default=1)
+    student_cells = db.Column(db.Integer, nullable=False, default=0)
+    student_pct = db.Column(db.Float, nullable=False, default=0.0)
+    best_opp_cells = db.Column(db.Integer, nullable=False, default=0)
+    errors = db.Column(db.Integer, nullable=False, default=0)
+    timeouts = db.Column(db.Integer, nullable=False, default=0)
+    passed = db.Column(db.Boolean, nullable=True)
+    replay_gzip = db.Column(db.LargeBinary, nullable=True)
+    created_at = db.Column(db.DateTime, default=_utcnow_naive, index=True)
+

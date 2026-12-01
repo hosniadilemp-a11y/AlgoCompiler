@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Territory Arena - AlgoCompiler</title>
+
+    <!-- CodeMirror 5 Core & Addons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/hint/show-hint.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldgutter.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ ASSET_VERSION }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/arena.css') }}?v={{ ASSET_VERSION }}" />
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/hint/show-hint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldgutter.min.js"></script>
+    <script src="{{ url_for('static', filename='algo-mode.js') }}?v={{ ASSET_VERSION }}"></script>
+    <script src="{{ url_for('static', filename='algo-hints.js') }}?v={{ ASSET_VERSION }}"></script>
+    <script src="{{ url_for('static', filename='algo-fold.js') }}?v={{ ASSET_VERSION }}"></script>
+</head>
+<body class="arena-page">
+<div class="container">
+    {% set header_custom_controls %}
+    {% if not current_user.is_authenticated and not is_arena_admin %}
+    <a href="{{ url_for('auth.signup') }}" class="btn primary highlight auth-btn" style="color: white;">
+        <i class="fas fa-user-plus"></i> S'inscrire
+    </a>
+    <div class="separator"></div>
+    {% endif %}
+    {% endset %}
+    {% include 'partials/navbar.html' %}
+
+    <main class="arena-container">
+        <div class="arena-hero">
+            <div>
+                <h1><i class="fas fa-chess-knight"></i> Territory Arena <span class="arena-pill">AlgoCompiler L1</span></h1>
+                <p class="arena-subtitle">
+                    Programmez votre bot en pseudocode, entraînez-vous sur différentes formes de grilles, passez la qualification (5 matchs) et affrontez la classe !
+                </p>
+            </div>
+            <div class="arena-tabs" role="tablist">
+                <button type="button" class="arena-tab active" data-tab="studio"><i class="fas fa-code"></i> Mon Atelier</button>
+                <button type="button" class="arena-tab" data-tab="practice"><i class="fas fa-play-circle"></i> Entraînement &amp; Qualification</button>
+                <button type="button" class="arena-tab" data-tab="tournaments"><i class="fas fa-trophy"></i> Tournois &amp; Classement</button>
+                {% if is_arena_admin %}
+                <button type="button" class="arena-tab arena-tab-admin" data-tab="admin"><i class="fas fa-user-shield"></i> Administration</button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 1: MON ATELIER (BOT STUDIO) -->
+        <section id="tab-studio" class="arena-tab-panel active">
+            <div class="studio-grid">
+                <aside class="arena-card">
+                    <div class="arena-card-head">
+                        <h2><i class="fas fa-robot"></i> Mes Bots (<span id="myBotCount">0</span>/{{ max_bots_per_student }})</h2>
+                        <button type="button" id="btnCreateBot" class="btn primary small"><i class="fas fa-plus"></i> Nouveau</button>
+                    </div>
+                    <div id="myBotsList" class="bot-slot-list">
+                        <p class="muted small"><i class="fas fa-spinner fa-spin"></i> Chargement...</p>
+                    </div>
+
+                    <div class="qual-box">
+                        <h3><i class="fas fa-info-circle"></i> Statut du Bot</h3>
+                        <div id="studioQualBadge" class="qual-status-banner">Sélectionnez ou créez un bot.</div>
+                        <button type="button" id="btnGoToQualifyTab" class="btn secondary full-width">
+                            <i class="fas fa-flag-checkered"></i> Aller à l'Entraînement &amp; Qualification →
+                        </button>
+                    </div>
+                </aside>
+
+                <div class="arena-card studio-editor-card">
+                    <div class="studio-toolbar">
+                        <input id="botNameInput" type="text" class="arena-input" placeholder="Nom du bot (ex: Mon Premier Bot)" maxlength="100" />
+                        <input id="botNoteInput" type="text" class="arena-input" placeholder="Description courte de votre idée" maxlength="255" />
+                        <div class="studio-actions">
+                            <button type="button" id="btnResetTemplate" class="btn secondary small" title="Charger le modèle débutant"><i class="fas fa-file-code"></i> Modèle Simple</button>
+                            <button type="button" id="btnCompileBot" class="btn secondary small"><i class="fas fa-check-circle"></i> Compiler</button>
+                            <button type="button" id="btnSaveBot" class="btn primary small"><i class="fas fa-save"></i> Sauvegarder</button>
+                            <button type="button" id="btnTestInArena" class="btn secondary small" title="Tester ce bot dans l'arène"><i class="fas fa-bolt"></i> Tester</button>
+                            <button type="button" id="btnSetOfficial" class="btn secondary small" disabled><i class="fas fa-star"></i> Officiel</button>
+                            <button type="button" id="btnDeleteBot" class="btn danger small" disabled title="Supprimer ce bot"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div id="compileStatusBar" class="compile-status-bar">Prêt à compiler votre fonction <code>ChoisirDirection</code>.</div>
+                    <div class="editor-shell">
+                        <textarea id="botCodeEditor"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ENTRAÎNEMENT, QUALIFICATION & HISTORIQUE DES MATCHS -->
+        <section id="tab-practice" class="arena-tab-panel">
+            <div class="practice-layout">
+                <aside class="arena-card">
+                    <div class="arena-card-head">
+                        <h2><i class="fas fa-sliders-h"></i> Configuration de la Grille</h2>
+                    </div>
+                    <div class="form-grid">
+                        <label>Forme de la grille
+                            <select id="pracShape" class="arena-input"></select>
+                        </label>
+                        <div class="form-row-2">
+                            <label>Lignes (N)
+                                <input id="pracRows" type="number" min="8" max="30" value="20" class="arena-input" />
+                            </label>
+                            <label>Colonnes (M)
+                                <input id="pracCols" type="number" min="8" max="30" value="20" class="arena-input" />
+                            </label>
+                        </div>
+                        <div class="form-row-2">
+                            <label>Tours max
+                                <input id="pracTurns" type="number" min="20" max="300" step="10" value="120" class="arena-input" />
+                            </label>
+                            <label>Murs (%)
+                                <input id="pracWalls" type="number" min="0" max="25" step="2" value="6" class="arena-input" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <h3 class="section-sub"><i class="fas fa-users"></i> Participants (2 à 4)</h3>
+                    <div id="practiceSlots" class="slots-stack"></div>
+                    <button type="button" id="btnRunPractice" class="btn primary full-width">
+                        <i class="fas fa-bolt"></i> Lancer le Match d'Entraînement
+                    </button>
+
+                    <!-- QUALIFICATION BLOCK (Moved into Entraînement tab) -->
+                    <div class="qual-box">
+                        <h3><i class="fas fa-shield-alt"></i> Qualification Tournoi (5 matchs)</h3>
+                        <p class="muted small">
+                            Battez <strong>3 bots basiques tirés au hasard</strong> sur 5 matchs (1er en moyenne) pour être qualifié aux tournois officiels.
+                        </p>
+                        <label class="qual-bot-label">Bot à qualifier
+                            <select id="qualBotSelect" class="arena-input"></select>
+                        </label>
+                        <div id="qualStatusBanner" class="qual-status-banner">Sélectionnez un bot compilé.</div>
+                        <button type="button" id="btnRunQualify" class="btn primary full-width" disabled>
+                            <i class="fas fa-flag-checkered"></i> Passer la Qualification (5 matchs)
+                        </button>
+                        <div id="qualResultsBox" class="qual-results-box"></div>
+                    </div>
+                </aside>
+
+                <div class="arena-card canvas-stage-card">
+                    <div class="arena-card-head">
+                        <div>
+                            <h2 id="replayTitle">Aperçu en direct de la Grille</h2>
+                            <p id="replayMeta" class="muted small">Modifiez la forme, la taille ou le % de murs pour voir la grille évoluer dynamiquement.</p>
+                        </div>
+                        <div class="playback-bar">
+                            <button type="button" id="btnStepBack" class="btn secondary small" title="Tour précédent" disabled><i class="fas fa-step-backward"></i></button>
+                            <button type="button" id="btnPlayPause" class="btn primary small" disabled><i class="fas fa-play"></i> Lecture</button>
+                            <button type="button" id="btnStepForward" class="btn secondary small" title="Tour suivant" disabled><i class="fas fa-step-forward"></i></button>
+                            <button type="button" id="btnRestart" class="btn secondary small" title="Début" disabled><i class="fas fa-undo"></i></button>
+                            <select id="speedSelect" class="arena-input speed-select" title="Vitesse">
+                                <option value="200">1x</option>
+                                <option value="100" selected>2x</option>
+                                <option value="45">5x</option>
+                                <option value="18">10x</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="seqClassroomBar" class="seq-bar hidden">
+                        <span id="seqBarMsg"><i class="fas fa-chalkboard-teacher"></i> Mode Séquentiel</span>
+                        <div class="seq-bar-actions">
+                            <button type="button" id="btnSeqNext" class="btn secondary small">Itération suivante</button>
+                            <button type="button" id="btnSeqSkip" class="btn primary small">Passer la bataille</button>
+                            <button type="button" id="btnSeqParallel" class="btn secondary small">Terminer en parallèle</button>
+                        </div>
+                    </div>
+
+                    <div class="canvas-body">
+                        <div class="canvas-box">
+                            <canvas id="arenaCanvas" width="560" height="560"></canvas>
+                            <div class="scrubber-bar">
+                                <span class="turn-badge">Tour <strong id="turnNow">0</strong> / <span id="turnMax">0</span></span>
+                                <input id="turnSlider" type="range" min="0" max="0" value="0" disabled />
+                            </div>
+                        </div>
+                        <div class="scoreboard-col">
+                            <h3><i class="fas fa-chart-bar"></i> Score en direct</h3>
+                            <div id="liveScores" class="live-scores">
+                                <p class="muted small">Aperçu de la grille prêt. Lancez un match pour voir les scores.</p>
+                            </div>
+                            <div class="legend-strip">
+                                <span><i class="swatch neutral"></i> Libre (0)</span>
+                                <span><i class="swatch wall"></i> Mur (-1)</span>
+                                <span><i class="swatch void"></i> Hors forme</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENT FULL MATCH HISTORY TABLE -->
+            <div class="arena-card match-history-card">
+                <div class="arena-card-head">
+                    <h2><i class="fas fa-history"></i> Historique de Mes Matchs &amp; Résultats</h2>
+                    <div class="filter-pills" id="matchHistoryFilters">
+                        <button type="button" class="filter-pill active" data-filter="all">Tous</button>
+                        <button type="button" class="filter-pill" data-filter="practice">Entraînement</button>
+                        <button type="button" class="filter-pill" data-filter="qualification">Qualification</button>
+                        <button type="button" class="filter-pill" data-filter="tournament">Tournoi</button>
+                        <button type="button" id="btnRefreshHistory" class="btn secondary small" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="arena-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Mon Bot</th>
+                                <th>Grille &amp; Forme</th>
+                                <th>Adversaires</th>
+                                <th>Rang</th>
+                                <th>Cases (%)</th>
+                                <th>Erreurs</th>
+                                <th>Replay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myMatchesTableBody">
+                            <tr><td colspan="9" class="muted">Chargement de l'historique...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: TOURNOIS & CLASSEMENT -->
+        <section id="tab-tournaments" class="arena-tab-panel">
+            <div class="tournaments-layout">
+                <div class="arena-card">
+                    <div class="arena-card-head">
+                        <h2><i class="fas fa-trophy"></i> Tournois Officiels</h2>
+                        <button type="button" id="btnRefreshTournaments" class="btn secondary small" title="Actualiser"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                    <div id="tournamentList" class="tournament-list"></div>
+                    <div id="tournamentDetail" class="tournament-detail"></div>
+                </div>
+
+                <div class="arena-card">
+                    <div class="arena-card-head">
+                        <h2><i class="fas fa-crown"></i> Classement Arène</h2>
+                        <select id="leaderboardYearFilter" class="arena-input small-select">
+                            <option value="">Toutes les promos</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="arena-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Étudiant</th>
+                                    <th>Bot Officiel</th>
+                                    <th>Qualif.</th>
+                                    <th>Titres</th>
+                                    <th>Podiums</th>
+                                    <th>Points</th>
+                                    <th>Moy. %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="arenaLeaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% if is_arena_admin %}
+        <!-- TAB 4: ADMINISTRATION -->
+        <section id="tab-admin" class="arena-tab-panel">
+            <div class="admin-grid">
+                <div class="arena-card">
+                    <div class="arena-card-head">
+                        <h2><i class="fas fa-flag"></i> Gestionnaire de Tournoi Officiel</h2>
+                    </div>
+
+                    <div class="form-grid">
+                        <label>Tournoi existant (sélectionner pour verrouiller / lancer)
+                            <select id="admExistingTour" class="arena-input">
+                                <option value="">— Nouveau tournoi —</option>
+                            </select>
+                        </label>
+
+                        <label>Titre du tournoi
+                            <input id="admTourTitle" type="text" class="arena-input" placeholder="Ex: Tournoi L1 — Semaine 8" />
+                        </label>
+                        <div class="form-row-2">
+                            <label>Promotion (study_year)
+                                <select id="admYearFilter" class="arena-input">
+                                    <option value="">Toutes les promos</option>
+                                </select>
+                            </label>
+                            <label>Niveau de difficulté IA
+                                <select id="admDifficulty" class="arena-input"></select>
+                            </label>
+                        </div>
+
+                        <div class="ai-preview-box">
+                            <strong>IA sélectionnées pour ce niveau :</strong>
+                            <div id="admDifficultyAiPreview" class="chip-list"></div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <label>Forme de la grille
+                                <select id="admShape" class="arena-input"></select>
+                            </label>
+                            <label>Mode d'exécution
+                                <select id="admMode" class="arena-input">
+                                    <option value="parallel">⚡ Parallèle (rapide)</option>
+                                    <option value="sequential">🎬 Séquentiel (projection classe)</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="form-row-4">
+                            <label>Lignes (N)<input id="admRows" type="number" min="8" max="40" value="20" class="arena-input" /></label>
+                            <label>Colonnes (M)<input id="admCols" type="number" min="8" max="40" value="20" class="arena-input" /></label>
+                            <label>Tours<input id="admTurns" type="number" min="20" max="500" value="120" class="arena-input" /></label>
+                            <label>Murs %<input id="admWalls" type="number" min="0" max="25" value="6" class="arena-input" /></label>
+                        </div>
+
+                        <!-- Live Dynamic Preview for Admin Grid Config -->
+                        <div class="adm-preview-wrap">
+                            <canvas id="admPreviewCanvas" width="210" height="210"></canvas>
+                            <div>
+                                <strong>Aperçu dynamique de la carte</strong>
+                                <p id="admPreviewMeta" class="muted small">Carré 20×20 · 6% murs</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="checklist-head">
+                                <strong>Bots Étudiants Officiels :</strong>
+                                <div class="studio-actions">
+                                    <button type="button" id="btnAdmCheckQualified" class="btn secondary small">Qualifiés</button>
+                                    <button type="button" id="btnAdmCheckAll" class="btn secondary small">Tout cocher</button>
+                                </div>
+                            </div>
+                            <div id="admStudentChecklist" class="checklist-box"></div>
+                        </div>
+
+                        <div class="admin-btn-row">
+                            <button type="button" id="btnAdmCreateTour" class="btn secondary"><i class="fas fa-plus-circle"></i> 1. Créer</button>
+                            <button type="button" id="btnAdmLockTour" class="btn secondary" disabled><i class="fas fa-lock"></i> 2. Verrouiller</button>
+                            <button type="button" id="btnAdmStartTour" class="btn primary" disabled><i class="fas fa-play"></i> 3. Lancer</button>
+                        </div>
+                        <div id="admTourStatus" class="compile-status-bar">Créez un tournoi ou sélectionnez un tournoi existant.</div>
+                    </div>
+                </div>
+
+                <div class="arena-card">
+                    <div class="arena-card-head">
+                        <h2><i class="fas fa-microchip"></i> Gestion des IA de Référence</h2>
+                        <button type="button" id="btnAdmNewAi" class="btn primary small"><i class="fas fa-plus"></i> Nouvelle IA</button>
+                    </div>
+                    <div id="admAiList" class="ai-admin-list"></div>
+
+                    <div id="admAiEditorBox" class="adm-ai-editor hidden">
+                        <h3 id="admAiFormTitle">Éditer une IA</h3>
+                        <div class="form-row-2">
+                            <input id="admAiName" type="text" class="arena-input" placeholder="Nom de l'IA" />
+                            <select id="admAiTier" class="arena-input"></select>
+                        </div>
+                        <input id="admAiNote" type="text" class="arena-input" placeholder="Note stratégique" />
+                        <textarea id="admAiCode" class="arena-code-plain" rows="10" placeholder="Code AlgoCompiler (.algo)..."></textarea>
+                        <div id="admAiCompileMsg" class="compile-status-bar hidden"></div>
+                        <div class="admin-btn-row">
+                            <button type="button" id="btnAdmTestAiCompile" class="btn secondary small"><i class="fas fa-check-circle"></i> Tester Compilation</button>
+                            <button type="button" id="btnAdmSaveAi" class="btn primary small"><i class="fas fa-save"></i> Enregistrer IA</button>
+                            <button type="button" id="btnAdmCancelAi" class="btn secondary small">Annuler</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='theme.js') }}?v={{ ASSET_VERSION }}"></script>
+<script src="{{ url_for('static', filename='js/level_pill.js') }}?v={{ ASSET_VERSION }}"></script>
+<script src="{{ url_for('static', filename='js/arena.js') }}?v={{ ASSET_VERSION }}"></script>
+</body>
+</html>

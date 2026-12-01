@@ -42,7 +42,7 @@ rm -f src/compiler/parser.out src/compiler/parsetab.py 2>/dev/null
 
 # Start the server in the background
 echo -e "${GREEN}→ Starting AlgoCompiler...${NC}"
-python3 src/web/app.py &
+PYTHONPATH=src python3 -m web.app &
 SERVER_PID=$!
 
 # Wait a moment for the server to start

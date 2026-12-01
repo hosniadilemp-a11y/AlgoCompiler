@@ -41,4 +41,4 @@ echo -e "${BLUE}Press Ctrl+C to stop the server${NC}"
 echo ""
 
 cd "$(dirname "$0")"
-python3 src/web/app.py
+PYTHONPATH=src python3 -m web.app

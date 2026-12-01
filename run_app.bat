@@ -12,5 +12,6 @@ echo Server will be available at: http://localhost:5000
 echo Press Ctrl+C to stop the server
 echo.
 set FLASK_DEBUG=1
-venv\Scripts\python.exe src\web\app.py
+set PYTHONPATH=src
+venv\Scripts\python.exe -m web.app
 pause

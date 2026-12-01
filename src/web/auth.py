@@ -42,6 +42,15 @@ def generate_verification_code():
     return f"{random.randint(100000, 999999)}"
 
 
+def _is_user_locked_out(user):
+    if not user or not user.lockout_until:
+        return False
+    lockout = user.lockout_until
+    if lockout.tzinfo is None:
+        lockout = lockout.replace(tzinfo=timezone.utc)
+    return lockout > datetime.now(timezone.utc)
+
+
 def normalize_security_answer(answer):
     return str(answer or '').strip().casefold()
 
@@ -175,7 +184,7 @@ def login():
             flash('Adresse e-mail ou mot de passe incorrect.', 'danger')
             return redirect(url_for('auth.login'))
             
-        if user.lockout_until and user.lockout_until > datetime.now(timezone.utc):
+        if _is_user_locked_out(user):
             flash('Votre compte est temporairement bloqué en raison de trop nombreuses tentatives. Réessayez plus tard.', 'danger')
             return redirect(url_for('auth.login'))
             
@@ -258,7 +267,7 @@ def signup():
         # Check existing email (case-insensitive)
         user_by_email = User.query.filter(func.lower(User.email) == email.lower()).first()
         if user_by_email:
-            if user_by_email.lockout_until and user_by_email.lockout_until > datetime.now(timezone.utc):
+            if _is_user_locked_out(user_by_email):
                 flash('Ce compte est temporairement bloqué. Réessayez plus tard.', 'danger')
                 return redirect(url_for('auth.signup'))
             flash('Un compte avec cet e-mail existe déjà.', 'danger')
@@ -453,6 +462,10 @@ def forgot_password():
 @login_required
 def logout():
     logout_user()
+    session.pop('admin_logged_in', None)
+    session.pop('admin_user_id', None)
+    session.pop('admin_user_name', None)
+    session.pop('admin_user_email', None)
     return redirect(url_for('index'))
 
 @auth_bp.route('/login/<provider>')
@@ -508,7 +521,7 @@ def oauth_auth(provider):
         user = User.query.filter_by(email=email).first()
         if user:
              # Check lockout
-             if user.lockout_until and user.lockout_until > datetime.now(timezone.utc):
+             if _is_user_locked_out(user):
                  flash('Votre compte est temporairement bloqué. Réessayez plus tard.', 'danger')
                  return redirect(url_for('auth.login'))
                  
