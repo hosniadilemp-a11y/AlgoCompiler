@@ -9,12 +9,33 @@ def _utcnow_naive():
 db = SQLAlchemy()
 attempt_session_pk_type = db.BigInteger().with_variant(db.Integer, 'sqlite')
 
-def get_current_academic_year(dt=None):
+ACADEMIC_YEAR_2027_START = datetime(2026, 9, 1, 0, 0, 0)
+ALLOWED_STUDY_YEARS = ('2026', '2027')
+
+
+def _normalize_naive_utc(dt=None):
     if dt is None:
-        dt = datetime.utcnow()
-    if dt.month >= 9:
-        return dt.year + 1
-    return dt.year
+        return _utcnow_naive()
+    if getattr(dt, 'tzinfo', None) is not None:
+        return dt.astimezone(timezone.utc).replace(tzinfo=None)
+    return dt
+
+
+def compute_study_year_for_date(dt=None):
+    """Return canonical student study_year ('2026' or '2027') for a subscription date.
+    New subscriptions on/after September 1, 2026 belong to '2027'; all earlier ones belong to '2026'.
+    """
+    normalized = _normalize_naive_utc(dt)
+    return '2027' if normalized >= ACADEMIC_YEAR_2027_START else '2026'
+
+
+def get_current_academic_year(dt=None):
+    normalized = _normalize_naive_utc(dt)
+    if normalized < ACADEMIC_YEAR_2027_START:
+        return 2026
+    if normalized.month >= 9:
+        return normalized.year + 1
+    return normalized.year
 
 class Chapter(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -118,8 +139,11 @@ class User(UserMixin, db.Model):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        if not self.study_year or not str(self.study_year).strip():
-            self.study_year = str(get_current_academic_year())
+        cleaned = str(self.study_year).strip() if self.study_year is not None else ''
+        if cleaned not in ALLOWED_STUDY_YEARS:
+            self.study_year = compute_study_year_for_date(self.created_at)
+        else:
+            self.study_year = cleaned
     
     # Security Questions
     security_question = db.Column(db.String(200), nullable=True)

@@ -1847,12 +1847,8 @@
                 <div class="form-group">
                     <label>Année d'étude (Université)</label>
                     <select id="edit-study">
-                        <option value="">Sélectionner une année</option>
-                        {% set current_year = now().year if now else 2024 %}
-                        {% for year in range(current_year, 1899, -1) %}
-                        <option value="{{ year }}" {% if current_user.study_year==year|string %}selected{% endif %}>{{
-                            year }}</option>
-                        {% endfor %}
+                        <option value="2026" {% if current_user.study_year == '2026' or not current_user.study_year %}selected{% endif %}>2026</option>
+                        <option value="2027" {% if current_user.study_year == '2027' %}selected{% endif %}>2027</option>
                     </select>
                 </div>
                 <div class="form-actions">

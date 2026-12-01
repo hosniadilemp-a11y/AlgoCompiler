@@ -4408,7 +4408,11 @@ def update_profile():
             
         current_user.name = final_name
         if study_year is not None:
-            current_user.study_year = str(study_year).strip() if str(study_year).strip() else None
+            cleaned_year = str(study_year).strip()
+            if cleaned_year in ('2026', '2027'):
+                current_user.study_year = cleaned_year
+            elif cleaned_year:
+                return jsonify({'success': False, 'error': "L'année d'étude doit être 2026 ou 2027."}), 400
         
         if dob_str:
             try:
