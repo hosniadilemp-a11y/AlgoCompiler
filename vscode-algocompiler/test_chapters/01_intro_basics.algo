@@ -1,0 +1,28 @@
+// ================================================================
+// CHAPITRE 01 : Bases, Variables, Operations, Entrees/Sorties
+// ================================================================
+Algorithme Chapitre01_Bases;
+Var
+    a, b, somme, produit : Entier;
+    pi, rayon, aire : Reel;
+    estGrand : Booleen;
+    message[30] : Chaine;
+Debut
+    a := 12;
+    b := 5;
+    somme := a + b;
+    produit := a * b;
+
+    pi := 3.14159;
+    rayon := 4.0;
+    aire := pi * rayon * rayon;
+    estGrand := (somme > 10);
+    message := "Chapitre 01 OK";
+
+    Ecrire("=== ", message, " ===");
+    Ecrire("a + b = ", somme);
+    Ecrire("a * b = ", produit);
+    Ecrire("a div b = ", a Div b, " | a mod b = ", a Mod b);
+    Ecrire("Aire (r=4) = ", aire);
+    Ecrire("estGrand = ", estGrand);
+Fin.

@@ -1,0 +1,43 @@
+// ================================================================
+// CHAPITRE 08 : Listes Chainees Simples (LLC)
+// ================================================================
+Algorithme Chapitre08_Listes_Chainees;
+
+Type Noeud = Enregistrement
+Debut
+    val : Entier;
+    suiv : ^Noeud;
+Fin;
+
+Var
+    L : ^Noeud;
+
+Procedure InsererTete(Var tete : ^Noeud, v : Entier)
+Var
+    n : ^Noeud;
+Debut
+    n := allouer(taille(Noeud));
+    n->val := v;
+    n->suiv := tete;
+    tete := n;
+Fin;
+
+Procedure AfficherListe(tete : ^Noeud)
+Var
+    curr : ^Noeud;
+Debut
+    curr := tete;
+    Ecrire("Liste :");
+    TantQue curr <> NIL Faire
+        Ecrire("  -> ", curr->val);
+        curr := curr->suiv;
+    FinTantQue;
+Fin;
+
+Debut
+    L := NIL;
+    InsererTete(L, 30);
+    InsererTete(L, 20);
+    InsererTete(L, 10);
+    AfficherListe(L);
+Fin.

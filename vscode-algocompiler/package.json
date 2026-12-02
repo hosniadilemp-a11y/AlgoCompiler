@@ -1,0 +1,169 @@
+{
+  "name": "algocompiler",
+  "displayName": "AlgoCompiler — Langage Algorithmique",
+  "description": "Syntax highlighting, live error diagnostics, IntelliSense, snippets, and one-click execution for the French Algorithmic Language (.algo) powered by AlgoCompiler.",
+  "version": "1.0.0",
+  "publisher": "algocompiler",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hosniadilemp-a11y/AlgoCompiler.git",
+    "directory": "vscode-algocompiler"
+  },
+  "homepage": "https://github.com/hosniadilemp-a11y/AlgoCompiler",
+  "bugs": {
+    "url": "https://github.com/hosniadilemp-a11y/AlgoCompiler/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters",
+    "Education"
+  ],
+  "keywords": [
+    "algo",
+    "algorithme",
+    "algorithmique",
+    "algocompiler",
+    "french",
+    "education",
+    "compiler",
+    "pseudocode"
+  ],
+  "activationEvents": [
+    "onLanguage:algo",
+    "onCommand:algocompiler.run",
+    "onCommand:algocompiler.check",
+    "onCommand:algocompiler.showPython"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "algo",
+        "aliases": [
+          "Algo",
+          "Algorithme",
+          "Algorithmique"
+        ],
+        "extensions": [
+          ".algo"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "algo",
+        "scopeName": "source.algo",
+        "path": "./syntaxes/algo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "algo",
+        "path": "./snippets/algo.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "algocompiler.run",
+        "title": "AlgoCompiler: Run Algorithm",
+        "shortTitle": "Run Algo",
+        "icon": "$(play)"
+      },
+      {
+        "command": "algocompiler.check",
+        "title": "AlgoCompiler: Check Syntax & Types",
+        "shortTitle": "Check Algo",
+        "icon": "$(check)"
+      },
+      {
+        "command": "algocompiler.showPython",
+        "title": "AlgoCompiler: Show Generated Python Code",
+        "shortTitle": "Show Python",
+        "icon": "$(code)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == algo",
+          "command": "algocompiler.run",
+          "group": "navigation@1"
+        },
+        {
+          "when": "resourceLangId == algo",
+          "command": "algocompiler.showPython",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "when": "resourceLangId == algo",
+          "command": "algocompiler.run",
+          "group": "1_modification@1"
+        },
+        {
+          "when": "resourceLangId == algo",
+          "command": "algocompiler.check",
+          "group": "1_modification@2"
+        },
+        {
+          "when": "resourceLangId == algo",
+          "command": "algocompiler.showPython",
+          "group": "1_modification@3"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "algocompiler.run",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && editorLangId == algo"
+      }
+    ],
+    "configuration": {
+      "title": "AlgoCompiler",
+      "properties": {
+        "algocompiler.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the Python 3 executable used to run AlgoCompiler. Leave empty to auto-detect (python3 / python)."
+        },
+        "algocompiler.checkOnType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically check .algo files for syntax and semantic errors while typing (debounced)."
+        },
+        "algocompiler.compileTimeoutMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 30000,
+          "description": "Maximum compilation time in milliseconds for background diagnostics."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.5"
+  }
+}

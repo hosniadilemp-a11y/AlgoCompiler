@@ -1,0 +1,35 @@
+// ================================================================
+// CHAPITRE 05 : Fonctions et Procedures
+// ================================================================
+Fonction Factorielle(n : Entier) : Entier;
+Var
+    i, res : Entier;
+Debut
+    res := 1;
+    Pour i := 2 a n Faire
+        res := res * i;
+    FinPour;
+    Retourner(res);
+Fin;
+
+Procedure Echanger(px : ^Entier, py : ^Entier);
+Var
+    tmp : Entier;
+Debut
+    tmp := px^;
+    px^ := py^;
+    py^ := tmp;
+Fin;
+
+Algorithme Chapitre05_Fonctions_Procedures;
+Var
+    a, b, fact5 : Entier;
+Debut
+    fact5 := Factorielle(5);
+    Ecrire("5! = ", fact5);
+
+    a := 10;
+    b := 99;
+    Echanger(&a, &b);
+    Ecrire("Apres Echanger : a = ", a, ", b = ", b);
+Fin.

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Algo",
+  "scopeName": "source.algo",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#builtins" },
+    { "include": "#constants" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.algo",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.algo",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.algo",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.algo",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.algo",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.algo",
+          "match": "\\b\\d+\\.\\d+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.algo",
+          "match": "\\b\\d+\\b"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(?i)\\b(Algorithme)\\s+([a-zA-ZÀ-ÿ_][a-zA-ZÀ-ÿ0-9_-]*)",
+          "captures": {
+            "1": { "name": "keyword.control.algo" },
+            "2": { "name": "entity.name.class.algo" }
+          }
+        },
+        {
+          "match": "(?i)\\b(Fonction|Procedure)\\s+([a-zA-ZÀ-ÿ_][a-zA-ZÀ-ÿ0-9_-]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.algo" },
+            "2": { "name": "entity.name.function.algo" }
+          }
+        },
+        {
+          "match": "(?i)\\b(Type)\\s+([a-zA-ZÀ-ÿ_][a-zA-ZÀ-ÿ0-9_-]*)",
+          "captures": {
+            "1": { "name": "storage.type.struct.algo" },
+            "2": { "name": "entity.name.type.algo" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.algo",
+          "match": "(?i)\\b(Algorithme|Debut|Fin|Si|Alors|Sinon|Fsi|FinSi|Pour|FinPour|Faire|TantQue|Tant|Que|FinTantQue|Repeter|Jusqua|Retourner|Selon|Cas|Defaut|FinSelon|a)\\b"
+        },
+        {
+          "name": "storage.modifier.algo",
+          "match": "(?i)\\b(Var|Const|Type|Enregistrement|Fonction|Procedure|Tableau|Matrice|Pointeur|Fichier|de)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.algo",
+          "match": "(?i)\\b(Entier|Reel|Chaine|Booleen|Caractere)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.algo",
+          "match": "(?i)\\b(Ecrire|Lire|Longueur|Concat|SousChaine|Abs|Sqrt|Racine|Puissance|Min|Max|Allouer|Liberer|Taille|Ouvrir|Fermer|LireLigne|EcrireLigne|FinFichier|Empiler|Depiler|Sommet|PileVide|Enfiler|Defiler|FileVide)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.algo",
+          "match": "(?i)\\b(Vrai|Faux|NIL)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.word.algo",
+          "match": "(?i)\\b(Mod|Div|Et|Ou|Non)\\b"
+        },
+        {
+          "name": "keyword.operator.arrow.algo",
+          "match": "->|<-|:="
+        },
+        {
+          "name": "keyword.operator.comparison.algo",
+          "match": "<=|>=|<>|!=|=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.algo",
+          "match": "[+\\-*/^&]"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.algo",
+          "match": "[;:,\\.\\(\\)\\[\\]\\{\\}]"
+        }
+      ]
+    }
+  }
+}

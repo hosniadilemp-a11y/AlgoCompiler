@@ -1,0 +1,40 @@
+// ================================================================
+// CHAPITRE 03 : Tableaux 1D et Matrices 2D
+// ================================================================
+Algorithme Chapitre03_Tableaux;
+Var
+    T[5] : Entier;
+    M[3][3] : Entier;
+    i, j, maxVal, trace : Entier;
+Debut
+    T[0] := 14;
+    T[1] := 7;
+    T[2] := 29;
+    T[3] := 3;
+    T[4] := 18;
+
+    maxVal := T[0];
+    Pour i := 1 a 4 Faire
+        Si T[i] > maxVal Alors
+            maxVal := T[i];
+        Fsi
+    FinPour;
+    Ecrire("Maximum du tableau T = ", maxVal);
+
+    // Matrice identite 3x3 + calcul de la trace
+    Pour i := 0 a 2 Faire
+        Pour j := 0 a 2 Faire
+            Si i = j Alors
+                M[i][j] := i + 1;
+            Sinon
+                M[i][j] := 0;
+            Fsi
+        FinPour;
+    FinPour;
+
+    trace := 0;
+    Pour i := 0 a 2 Faire
+        trace := trace + M[i][i];
+    FinPour;
+    Ecrire("Trace de M = ", trace);
+Fin.

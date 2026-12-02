@@ -1,0 +1,23 @@
+// ================================================================
+// CHAPITRE 07 : Pointeurs et Allocation Dynamique
+// ================================================================
+Algorithme Chapitre07_Pointeurs;
+Var
+    n : Entier;
+    p : ^Entier;
+Debut
+    n := 10;
+    p := &n;
+    Ecrire("Avant : n = ", n, ", p^ = ", p^);
+
+    p^ := 42;
+    Ecrire("Apres p^ := 42 : n = ", n);
+
+    p := allouer(taille(Entier));
+    p^ := 100;
+    Ecrire("Tas (allouer) : p^ = ", p^);
+
+    liberer(p);
+    p := NIL;
+    Ecrire("Memoire liberee, p = ", p);
+Fin.

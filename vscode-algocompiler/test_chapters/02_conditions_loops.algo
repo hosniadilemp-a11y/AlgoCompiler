@@ -1,0 +1,39 @@
+// ================================================================
+// CHAPITRE 02 : Conditions (Si/Sinon) et Boucles (Pour/TantQue/Repeter)
+// ================================================================
+Algorithme Chapitre02_Conditions_Boucles;
+Var
+    note, i, somme, k, compte : Entier;
+Debut
+    note := 15;
+    Si note >= 16 Alors
+        Ecrire("Mention : Tres Bien");
+    Sinon
+        Si note >= 14 Alors
+            Ecrire("Mention : Bien");
+        Sinon
+            Ecrire("Mention : Passable");
+        Fsi
+    Fsi
+
+    // Boucle Pour : somme de 1 a 10
+    somme := 0;
+    Pour i := 1 a 10 Faire
+        somme := somme + i;
+    FinPour;
+    Ecrire("Somme(1..10) = ", somme);
+
+    // Boucle TantQue : puissances de 2 < 100
+    k := 1;
+    TantQue k < 100 Faire
+        k := k * 2;
+    FinTantQue;
+    Ecrire("Premiere puissance de 2 >= 100 : ", k);
+
+    // Boucle Repeter ... Jusqua
+    compte := 0;
+    Repeter
+        compte := compte + 1;
+    Jusqua (compte = 5);
+    Ecrire("Repeter termine avec compte = ", compte);
+Fin.

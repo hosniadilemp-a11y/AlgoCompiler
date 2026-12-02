@@ -1,0 +1,12 @@
+// ================================================================
+// CHAPITRE 12 : Test des Erreurs en Direct (Red Squiggles)
+// Ce fichier contient VOLONTAIREMENT une erreur de syntaxe
+// pour verifier que l'extension affiche le soulignement rouge !
+// ================================================================
+Algorithme Chapitre12_TestErreur;
+Var
+    x : Entier;
+Debut
+    x := 10
+    Ecrire("Cette ligne doit declencher une erreur de point-virgule manquant :", x);
+Fin.

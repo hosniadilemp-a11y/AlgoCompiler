@@ -1,0 +1,21 @@
+// ================================================================
+// CHAPITRE 04 : Chaines de Caracteres
+// ================================================================
+Algorithme Chapitre04_Chaines;
+Var
+    prenom[30] : Chaine;
+    nom[30] : Chaine;
+    espace[5] : Chaine;
+    complet[80] : Chaine;
+    n : Entier;
+Debut
+    prenom := "Ada";
+    nom := "Lovelace";
+    espace := " ";
+    complet := Concat(prenom, espace);
+    complet := Concat(complet, nom);
+    n := Longueur(complet);
+
+    Ecrire("Nom complet : ", complet);
+    Ecrire("Longueur : ", n);
+Fin.

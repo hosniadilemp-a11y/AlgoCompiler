@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+.git/**
+.gitignore
+src/**
+tsconfig.json
+**/*.ts
+**/*.map
+node_modules/**
+python/**/__pycache__/**
+python/parsetab.py
+python/parser.out
+test_chapters/**
+TESTING_AND_PUBLISH_GUIDE.md
+*.vsix

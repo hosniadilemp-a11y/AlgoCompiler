@@ -1,0 +1,132 @@
+{
+  "Algorithme Structure": {
+    "prefix": ["algorithme", "algo"],
+    "body": [
+      "Algorithme ${1:MonAlgorithme};",
+      "Var",
+      "    ${2:x} : ${3|Entier,Reel,Chaine,Booleen,Caractere|};",
+      "Debut",
+      "    ${0:Ecrire(\"Bonjour !\");}",
+      "Fin."
+    ],
+    "description": "Structure complète d'un algorithme (Algorithme ... Var ... Debut ... Fin.)"
+  },
+  "Si ... Alors ... Fsi": {
+    "prefix": "si",
+    "body": [
+      "Si ${1:condition} Alors",
+      "    ${0}",
+      "Fsi"
+    ],
+    "description": "Structure conditionnelle Si ... Alors ... Fsi"
+  },
+  "Si ... Alors ... Sinon ... Fsi": {
+    "prefix": ["sisinon", "si_sinon"],
+    "body": [
+      "Si ${1:condition} Alors",
+      "    ${2}",
+      "Sinon",
+      "    ${0}",
+      "Fsi"
+    ],
+    "description": "Structure conditionnelle complète Si ... Alors ... Sinon ... Fsi"
+  },
+  "Boucle Pour": {
+    "prefix": "pour",
+    "body": [
+      "Pour ${1:i} := ${2:0} a ${3:N - 1} Faire",
+      "    ${0}",
+      "FinPour"
+    ],
+    "description": "Boucle Pour ... := ... a ... Faire ... FinPour"
+  },
+  "Boucle TantQue": {
+    "prefix": "tantque",
+    "body": [
+      "TantQue ${1:condition} Faire",
+      "    ${0}",
+      "FinTantQue"
+    ],
+    "description": "Boucle TantQue ... Faire ... FinTantQue"
+  },
+  "Boucle Repeter ... Jusqua": {
+    "prefix": "repeter",
+    "body": [
+      "Repeter",
+      "    ${0}",
+      "Jusqua (${1:condition});"
+    ],
+    "description": "Boucle Repeter ... Jusqua (...);"
+  },
+  "Fonction": {
+    "prefix": "fonction",
+    "body": [
+      "Fonction ${1:NomFonction}(${2:x} : ${3:Entier}) : ${4:Entier}",
+      "Var",
+      "    ${5:res} : ${4:Entier};",
+      "Debut",
+      "    ${0:res := x;}",
+      "    Retourner(${5:res});",
+      "Fin;"
+    ],
+    "description": "Déclaration d'une Fonction avec valeur de retour"
+  },
+  "Procedure": {
+    "prefix": "procedure",
+    "body": [
+      "Procedure ${1:NomProcedure}(${2:x} : ${3:Entier})",
+      "Var",
+      "    ${4:tmp} : ${3:Entier};",
+      "Debut",
+      "    ${0}",
+      "Fin;"
+    ],
+    "description": "Déclaration d'une Procedure sans valeur de retour"
+  },
+  "Enregistrement (Type)": {
+    "prefix": ["type", "enregistrement"],
+    "body": [
+      "Type ${1:Etudiant} = Enregistrement",
+      "    ${2:nom} : ${3:Chaine};",
+      "    ${4:note} : ${5:Reel};",
+      "Fin;"
+    ],
+    "description": "Déclaration d'un type Enregistrement"
+  },
+  "Ecrire": {
+    "prefix": "ecrire",
+    "body": [
+      "Ecrire(${1:\"Message\"});$0"
+    ],
+    "description": "Afficher une valeur dans la console"
+  },
+  "Lire": {
+    "prefix": "lire",
+    "body": [
+      "Lire(${1:x});$0"
+    ],
+    "description": "Lire une entrée clavier dans une variable"
+  },
+  "Territory Arena Bot": {
+    "prefix": ["arenabot", "bot"],
+    "body": [
+      "Fonction ChoisirDirection(grille[40][40] : Entier, N : Entier, M : Entier, x : Entier, y : Entier, monId : Entier, tour : Entier) : Entier",
+      "Debut",
+      "    Si (x - 1 >= 0) Et (grille[x - 1][y] = 0) Alors",
+      "        Retourner(1);",
+      "    Fsi",
+      "    Si (y + 1 < M) Et (grille[x][y + 1] = 0) Alors",
+      "        Retourner(4);",
+      "    Fsi",
+      "    Si (x + 1 < N) Et (grille[x + 1][y] = 0) Alors",
+      "        Retourner(2);",
+      "    Fsi",
+      "    Si (y - 1 >= 0) Et (grille[x][y - 1] = 0) Alors",
+      "        Retourner(3);",
+      "    Fsi",
+      "    Retourner(${0:4});",
+      "Fin;"
+    ],
+    "description": "Modèle de bot pour AlgoCompiler Territory Arena"
+  }
+}

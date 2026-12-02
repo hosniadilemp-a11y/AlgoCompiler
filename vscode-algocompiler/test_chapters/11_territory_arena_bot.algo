@@ -1,0 +1,19 @@
+// ================================================================
+// CHAPITRE 11 : Bot Territory Arena (Fonction ChoisirDirection)
+// ================================================================
+Fonction ChoisirDirection(grille[40][40] : Entier, N : Entier, M : Entier, x : Entier, y : Entier, monId : Entier, tour : Entier) : Entier
+Debut
+    Si (x - 1 >= 0) Et (grille[x - 1][y] = 0) Alors
+        Retourner(1);
+    Fsi
+    Si (y + 1 < M) Et (grille[x][y + 1] = 0) Alors
+        Retourner(4);
+    Fsi
+    Si (x + 1 < N) Et (grille[x + 1][y] = 0) Alors
+        Retourner(2);
+    Fsi
+    Si (y - 1 >= 0) Et (grille[x][y - 1] = 0) Alors
+        Retourner(3);
+    Fsi
+    Retourner(4);
+Fin;

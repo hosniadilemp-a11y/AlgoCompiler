@@ -1,0 +1,21 @@
+// ================================================================
+// CHAPITRE 06 : Enregistrements (Types Structures)
+// ================================================================
+Algorithme Chapitre06_Enregistrements;
+Type Etudiant = Enregistrement
+Debut
+    nom : Chaine;
+    promo : Entier;
+    moyenne : Reel;
+Fin;
+Var
+    e : Etudiant;
+Debut
+    e.nom := "Alan Turing";
+    e.promo := 2027;
+    e.moyenne := 18.5;
+
+    Ecrire("Etudiant : ", e.nom);
+    Ecrire("Promo    : ", e.promo);
+    Ecrire("Moyenne  : ", e.moyenne);
+Fin.

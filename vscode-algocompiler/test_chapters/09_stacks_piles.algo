@@ -1,0 +1,59 @@
+// ================================================================
+// CHAPITRE 09 : Piles (LIFO)
+// ================================================================
+Algorithme Chapitre09_Piles;
+
+Type Element = Enregistrement
+Debut
+    val : Entier;
+    suiv : ^Element;
+Fin;
+
+Type Pile = Enregistrement
+Debut
+    sommet : ^Element;
+    nombre : Entier;
+Fin;
+
+Var
+    P : Pile;
+    x : Entier;
+
+Procedure InitPile(Var p : Pile)
+Debut
+    p.sommet := NIL;
+    p.nombre := 0;
+Fin;
+
+Procedure Empiler(Var p : Pile, v : Entier)
+Var
+    n : ^Element;
+Debut
+    n := allouer(taille(Element));
+    n->val := v;
+    n->suiv := p.sommet;
+    p.sommet := n;
+    p.nombre := p.nombre + 1;
+Fin;
+
+Fonction Depiler(Var p : Pile) : Entier
+Var
+    tmp : ^Element;
+    v : Entier;
+Debut
+    tmp := p.sommet;
+    v := tmp->val;
+    p.sommet := tmp->suiv;
+    liberer(tmp);
+    p.nombre := p.nombre - 1;
+    Retourner(v);
+Fin;
+
+Debut
+    InitPile(P);
+    Empiler(P, 10);
+    Empiler(P, 20);
+    Empiler(P, 30);
+    x := Depiler(P);
+    Ecrire("Depile (LIFO) = ", x, " | Restants = ", P.nombre);
+Fin.

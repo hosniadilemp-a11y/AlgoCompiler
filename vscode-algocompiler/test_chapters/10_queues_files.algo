@@ -1,0 +1,70 @@
+// ================================================================
+// CHAPITRE 10 : Files (FIFO)
+// ================================================================
+Algorithme Chapitre10_Files;
+
+Type ElementF = Enregistrement
+Debut
+    val : Entier;
+    suiv : ^ElementF;
+Fin;
+
+Type File = Enregistrement
+Debut
+    tete : ^ElementF;
+    queue : ^ElementF;
+    nombre : Entier;
+Fin;
+
+Var
+    F : File;
+    x : Entier;
+
+Procedure InitFile(Var f : File)
+Debut
+    f.tete := NIL;
+    f.queue := NIL;
+    f.nombre := 0;
+Fin;
+
+Procedure Enfiler(Var f : File, v : Entier)
+Var
+    n : ^ElementF;
+Debut
+    n := allouer(taille(ElementF));
+    n->val := v;
+    n->suiv := NIL;
+    Si f.tete = NIL Alors
+        f.tete := n;
+        f.queue := n;
+    Sinon
+        f.queue->suiv := n;
+        f.queue := n;
+    Fsi
+    f.nombre := f.nombre + 1;
+Fin;
+
+Fonction Defiler(Var f : File) : Entier
+Var
+    tmp : ^ElementF;
+    v : Entier;
+Debut
+    tmp := f.tete;
+    v := tmp->val;
+    f.tete := tmp->suiv;
+    Si f.tete = NIL Alors
+        f.queue := NIL;
+    Fsi
+    liberer(tmp);
+    f.nombre := f.nombre - 1;
+    Retourner(v);
+Fin;
+
+Debut
+    InitFile(F);
+    Enfiler(F, 100);
+    Enfiler(F, 200);
+    Enfiler(F, 300);
+    x := Defiler(F);
+    Ecrire("Defile (FIFO) = ", x, " | Restants = ", F.nombre);
+Fin.
