@@ -1,0 +1,32 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction DeuxiemeMax(T[100] : Entier, n : Entier) : Entier
+Var
+    i, max1, max2 : Entier;
+Debut
+    max1 := -1;
+    max2 := -1;
+    Pour i := 0 a n - 1 Faire
+        Si T[i] > max1 Alors
+            max2 := max1;
+            max1 := T[i];
+        Sinon
+            Si (T[i] < max1) Et (T[i] > max2) Alors
+                max2 := T[i];
+            FinSi
+        FinSi
+    FinPour
+    Retourner(max2);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestDeuxiemeMax;
+Var
+    T[100] : Entier;
+    n, i : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Ecrire(DeuxiemeMax(T, n));
+Fin.

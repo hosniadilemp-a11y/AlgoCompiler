@@ -261,6 +261,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function renderMarkdownWithLatex(rawMarkdown) {
+        if (!rawMarkdown) return '';
+        const codeStashes = [];
+        let working = String(rawMarkdown).replace(/```[\s\S]*?```|`[^`\n]+`/g, (match) => {
+            const idx = codeStashes.length;
+            codeStashes.push(match);
+            return `ALGOCODEPLACEHOLDER_${idx}_END`;
+        });
+
+        const mathStashes = [];
+        working = working.replace(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$[^\n$]+?\$|\\\([\s\S]+?\\\))/g, (match) => {
+            const idx = mathStashes.length;
+            mathStashes.push(match);
+            return `ALGOMATHPLACEHOLDER_${idx}_END`;
+        });
+
+        working = working.replace(/ALGOCODEPLACEHOLDER_(\d+)_END/g, (_, idx) => codeStashes[Number(idx)] || '');
+        let html = marked.parse(working);
+        html = html.replace(/ALGOMATHPLACEHOLDER_(\d+)_END/g, (_, idx) => escapeHtml(mathStashes[Number(idx)] || ''));
+        return html;
+    }
+
     async function loadProblem() {
         try {
             const res = await fetchWithTimeout(
@@ -277,22 +299,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 diffEl.textContent = translateDifficulty(currentProblem.difficulty);
                 diffEl.className = `difficulty-badge difficulty-${currentProblem.difficulty}`;
 
-                // Render markdown
-                descEl.innerHTML = marked.parse(currentProblem.description);
+                // Render markdown with LaTeX protected from marked.parse
+                descEl.innerHTML = renderMarkdownWithLatex(currentProblem.description);
 
-                // Render LaTeX math formulas
+                // Render LaTeX math formulas in description and title
                 const renderLatex = (attempts = 0) => {
                     if (window.renderMathInElement) {
+                        const katexOpts = {
+                            delimiters: [
+                                { left: '$$', right: '$$', display: true },
+                                { left: '$', right: '$', display: false },
+                                { left: '\\(', right: '\\)', display: false },
+                                { left: '\\[', right: '\\]', display: true }
+                            ],
+                            throwOnError: false
+                        };
                         try {
-                            window.renderMathInElement(descEl, {
-                                delimiters: [
-                                    { left: '$$', right: '$$', display: true },
-                                    { left: '$', right: '$', display: false },
-                                    { left: '\\(', right: '\\)', display: false },
-                                    { left: '\\[', right: '\\]', display: true }
-                                ],
-                                throwOnError: false
-                            });
+                            window.renderMathInElement(descEl, katexOpts);
+                            window.renderMathInElement(titleEl, katexOpts);
                         } catch (e) {
                             console.warn('KaTeX render warning:', e);
                         }
@@ -342,96 +366,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             window.initEditorUI();
                         }
 
-                        // Auto-trigger autocomplete after typing
-                        let typingTimer;
-                        window.editor.on("inputRead", function (cm, change) {
-                            if (change.text[0].match(/[\w]/)) {
-                                clearTimeout(typingTimer);
-                                typingTimer = setTimeout(function () {
-                                    var cursor = cm.getCursor();
-                                    var token = cm.getTokenAt(cursor);
-                                    if (token.string.length >= 2) {
-                                        const hfn = (CodeMirror.hint && CodeMirror.hint.algo) || (CodeMirror.helpers && CodeMirror.helpers.hint && CodeMirror.helpers.hint.algo);
-                                        if (hfn) {
-                                            cm.showHint({ hint: hfn });
-                                        }
-                                    }
-                                }, 300);
-                            }
-                        });
-
-                        // Smart Block Auto-Closing and Semicolon insertion on Enter
-                        window.editor.addKeyMap({
-                            "Enter": function (cm) {
-                                if (cm.getOption("disableInput")) return CodeMirror.Pass;
-                                const cursor = cm.getCursor();
-                                const line = cm.getLine(cursor.line);
-                                const lineTextUntilCursor = line.slice(0, cursor.ch);
-                                const textBefore = lineTextUntilCursor.trim();
-
-                                // 1. Smart Block Auto-Closing (Parity with AlgoExamination)
-                                if (!lineTextUntilCursor.includes('//') && ((lineTextUntilCursor.match(/"/g) || []).length % 2 === 0)) {
-                                    let closer = '';
-                                    let openerRegex = null;
-                                    let closerRegex = null;
-
-                                    if (/(^|\s)alors$/i.test(textBefore)) {
-                                        closer = 'FinSi;';
-                                        openerRegex = /\bSi\b/gi;
-                                        closerRegex = /\bFinSi\b/gi;
-                                    } else if (/(^|\s)faire$/i.test(textBefore)) {
-                                        if (/pour/i.test(textBefore) || /pour\b/i.test(lineTextUntilCursor)) {
-                                            closer = 'FinPour;';
-                                            openerRegex = /\bPour\b/gi;
-                                            closerRegex = /\bFinPour\b/gi;
-                                        } else {
-                                            closer = 'FinTantQue;';
-                                            openerRegex = /\bTantQue\b/gi;
-                                            closerRegex = /\bFinTantQue\b/gi;
-                                        }
-                                    } else if (/^repeter$/i.test(textBefore)) {
-                                        closer = "Jusqu'a (condition);";
-                                        openerRegex = /\bRepeter\b/gi;
-                                        closerRegex = /\bJusqu'a\b/gi;
-                                    }
-
-                                    if (closer) {
-                                        const totalLines = cm.lineCount();
-                                        let textAfterCursor = line.slice(cursor.ch) + "\n";
-                                        for (let i = cursor.line + 1; i < totalLines; i++) {
-                                            textAfterCursor += cm.getLine(i) + "\n";
-                                        }
-                                        const openersAfter = (textAfterCursor.match(openerRegex) || []).length;
-                                        const closersAfter = (textAfterCursor.match(closerRegex) || []).length;
-
-                                        if (closersAfter <= openersAfter) {
-                                            const indentMatch = line.match(/^\s*/);
-                                            const baseIndent = indentMatch ? indentMatch[0] : '';
-                                            const innerIndent = baseIndent + '    ';
-                                            const insertText = '\n' + innerIndent + '\n' + baseIndent + closer;
-                                            cm.replaceRange(insertText, cursor);
-                                            cm.setCursor({ line: cursor.line + 1, ch: innerIndent.length });
-                                            return;
-                                        }
-                                    }
-                                }
-
-                                // 2. Semicolon auto-insertion logic for normal statements
-                                const trimmedLine = line.trim();
-                                if (trimmedLine.length > 0 &&
-                                    !trimmedLine.startsWith("//") &&
-                                    !/[;:\.\,\{\[\(\^]$/.test(trimmedLine) &&
-                                    !/^(Algorithme|Var|Const|Debut|Alors|Faire|Sinon|Repeter|Type|Enregistrement|Fin|FinSi|FinPour|FinTantQue)/i.test(trimmedLine) &&
-                                    !/\s+(Alors|Faire)$/i.test(trimmedLine)
-                                ) {
-                                    const lastCharIdx = line.search(/\S\s*$/);
-                                    if (cursor.ch > lastCharIdx) {
-                                        cm.replaceRange(";", { line: cursor.line, ch: line.length });
-                                    }
-                                }
-                                return CodeMirror.Pass;
-                            }
-                        });
+                        // Shared IntelliSense, Smart Enter, Tab-Stops & Auto-Indent
+                        if (window.AlgoEditorEnhancements && typeof window.AlgoEditorEnhancements.attach === "function") {
+                            window.AlgoEditorEnhancements.attach(window.editor);
+                        }
                     }
                     if (window.editor && !window.editor.getValue().trim()) {
                         window.editor.setValue(currentProblem.template_code);
@@ -472,7 +410,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let solutionMarkerIdx = -1;
         for (let i = 0; i < lines.length; i++) {
             const l = lines[i].toLowerCase();
-            if (l.includes('// solution ici') || l.includes('// todo') || l.includes('// ecrire votre') || l.includes('// s <-')) {
+            if (
+                l.includes('// === debut zone editable ===') ||
+                l.includes('// debut zone editable') ||
+                l.includes('// solution ici') ||
+                l.includes('// todo') ||
+                l.includes('// ecrire votre') ||
+                l.includes('// s <-')
+            ) {
                 solutionMarkerIdx = i;
                 break;
             }
@@ -489,14 +434,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (solutionMarkerIdx === -1) return;
 
-        // 2. Find footer start line (Ecrire, output loop, or Fin.)
+        // 2. Find explicit end marker first, else fallback to footer start line
         let footerStartIdx = -1;
-        for (let i = lines.length - 1; i > solutionMarkerIdx; i--) {
-            const trimmed = lines[i].trim();
-            if (/^(Ecrire|Pour\b.*Ecrire|Fin\.)/i.test(trimmed) || trimmed === 'Fin.' || trimmed.startsWith('Pour ') || trimmed.startsWith('FinPour')) {
+        for (let i = solutionMarkerIdx + 1; i < lines.length; i++) {
+            const l = lines[i].toLowerCase();
+            if (
+                l.includes('// === fin zone editable ===') ||
+                l.includes('// fin zone editable') ||
+                l.includes('// fin solution') ||
+                l.includes('// === programme principal')
+            ) {
                 footerStartIdx = i;
-            } else if (trimmed !== '') {
                 break;
+            }
+        }
+
+        if (footerStartIdx === -1) {
+            for (let i = lines.length - 1; i > solutionMarkerIdx; i--) {
+                const trimmed = lines[i].trim();
+                if (/^(Ecrire|Pour\b.*Ecrire|Fin\.)/i.test(trimmed) || trimmed === 'Fin.' || trimmed.startsWith('Pour ') || trimmed.startsWith('FinPour')) {
+                    footerStartIdx = i;
+                } else if (trimmed !== '') {
+                    break;
+                }
             }
         }
 

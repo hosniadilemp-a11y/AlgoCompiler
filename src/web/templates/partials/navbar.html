@@ -121,19 +121,20 @@
 <script src="{{ url_for('static', filename='csrf.js') }}?v={{ ASSET_VERSION }}"></script>
 
 <div class="global-announcement" id="global-announcement-banner"
-    style="display: none; background: linear-gradient(90deg, #ff8a00, #e52e71); color: white; text-align: center; padding: 12px 40px 12px 20px; font-weight: 500; font-size: 0.95rem; box-shadow: 0 4px 15px rgba(229, 46, 113, 0.4); position: relative; z-index: 1050; letter-spacing: 0.5px; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+    style="display: none; background: linear-gradient(90deg, #0ea5e9, #6366f1); color: white; text-align: center; padding: 12px 40px 12px 20px; font-weight: 500; font-size: 0.95rem; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.35); position: relative; z-index: 1050; letter-spacing: 0.3px; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">
     <span style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
-        <span style="font-size: 1.2rem;">🎉</span>
+        <span style="font-size: 1.15rem;">🧩</span>
         <span>
-            <strong>Nouveauté !</strong> Le module <strong>Q&A (Questions & Réponses)</strong> est arrivé !
-            <a href="/announcement"
-                style="color: #fff; text-decoration: underline; font-weight: 800; padding: 0 5px; background: rgba(0,0,0,0.2); border-radius: 4px; margin: 0 5px; box-shadow: 0 0 10px rgba(255,255,255,0.2); transition: background 0.2s;">Voir les détails</a>.
-            Partagez votre code et aidez la communauté !
+            <strong>Nouveau !</strong> L'extension officielle <strong>AlgoCompiler pour VS Code (v1.1.0)</strong> avec inspecteur mémoire est disponible !
+            <a href="/announcement#vscode-extension"
+                style="color: #fff; text-decoration: underline; font-weight: 800; padding: 2px 7px; background: rgba(0,0,0,0.22); border-radius: 4px; margin: 0 4px;">Guide &amp; Installation</a>
+            <a href="/download/vscode-extension" download="algocompiler-1.1.0.vsix"
+                style="color: #fff; text-decoration: underline; font-weight: 800; padding: 2px 7px; background: rgba(0,0,0,0.22); border-radius: 4px; margin: 0 4px;">Télécharger .vsix</a>
         </span>
-        <span style="font-size: 1.2rem;">🚀</span>
+        <span style="font-size: 1.15rem;">🚀</span>
     </span>
     <button
-        onclick="document.getElementById('global-announcement-banner').style.display='none'; localStorage.setItem('hide-banner-v2', 'true');"
+        onclick="document.getElementById('global-announcement-banner').style.display='none'; localStorage.setItem('hide-banner-v3', 'true');"
         style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">
         <i class="fas fa-times"></i>
     </button>
@@ -143,7 +144,7 @@
 <div id="global-toast-container"></div>
 
 <script>
-    if (localStorage.getItem('hide-banner-v2') !== 'true') {
+    if (localStorage.getItem('hide-banner-v3') !== 'true') {
         document.getElementById('global-announcement-banner').style.display = 'block';
     }
 

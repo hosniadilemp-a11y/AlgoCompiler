@@ -1,6 +1,7 @@
 """Flask Blueprint for Territory Arena (/arena and /arena/api/*)."""
 
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import functools
 import gzip
@@ -586,11 +587,15 @@ def _record_student_match(
     match_type: str,
     match_payload: Dict[str, Any],
     passed: Optional[bool] = None,
+    bot_id_override: Optional[int] = None,
+    bot_name_override: Optional[str] = None,
 ) -> None:
     """Persist a student's practice or qualification match result + gzip replay (pruned to latest 30)."""
     if not user_id or not match_payload:
         return
-    bot_key = f"bot_{bot.id}" if bot is not None else None
+    resolved_bot_id = bot_id_override if bot_id_override is not None else (bot.id if bot is not None else None)
+    resolved_bot_name = bot_name_override if bot_name_override is not None else (bot.name if bot is not None else None)
+    bot_key = f"bot_{resolved_bot_id}" if resolved_bot_id is not None else None
     standings = match_payload.get("standings") or []
     st_row = next((s for s in standings if bot_key and s.get("key") == bot_key), None)
     if st_row is None and standings:
@@ -602,11 +607,11 @@ def _record_student_match(
     opp_names = [s.get("name", "") for s in opp_rows]
     best_opp = max((int(s.get("cells", 0)) for s in opp_rows), default=0)
 
-    compressed = gzip.compress(json.dumps(match_payload, ensure_ascii=False).encode("utf-8"), compresslevel=6)
+    compressed = gzip.compress(json.dumps(match_payload, ensure_ascii=False).encode("utf-8"), compresslevel=1)
     row = ArenaStudentMatch(
         user_id=user_id,
-        bot_id=bot.id if bot is not None else None,
-        bot_name=bot.name if bot is not None else st_row.get("name", ""),
+        bot_id=resolved_bot_id,
+        bot_name=resolved_bot_name or st_row.get("name", ""),
         match_type=match_type,
         match_uid=match_payload["match_id"],
         title=match_payload.get("title") or "Match d'Arène",
@@ -628,16 +633,49 @@ def _record_student_match(
     db.session.add(row)
     db.session.flush()
 
-    # Keep replay_gzip only on the latest 30 rows per user to keep DB lean
-    old_rows = (
-        ArenaStudentMatch.query.filter_by(user_id=user_id)
+    # Keep replay_gzip only on the latest 30 rows per user (ID-only query avoids fetching blobs)
+    old_ids = [
+        r[0]
+        for r in db.session.query(ArenaStudentMatch.id)
+        .filter_by(user_id=user_id)
         .filter(ArenaStudentMatch.replay_gzip.isnot(None))
         .order_by(ArenaStudentMatch.id.desc())
         .offset(30)
         .all()
-    )
-    for old in old_rows:
-        old.replay_gzip = None
+    ]
+    if old_ids:
+        db.session.query(ArenaStudentMatch).filter(
+            ArenaStudentMatch.id.in_(old_ids)
+        ).update({ArenaStudentMatch.replay_gzip: None}, synchronize_session=False)
+
+
+def _record_practice_match_async(
+    app_obj: Any,
+    user_id: int,
+    bot_id: Optional[int],
+    bot_name: Optional[str],
+    match_payload: Dict[str, Any],
+) -> None:
+    """Persist a practice match off the request thread so replay playback starts immediately."""
+    def _worker() -> None:
+        with app_obj.app_context():
+            try:
+                _record_student_match(
+                    user_id=user_id,
+                    bot=None,
+                    match_type="practice",
+                    match_payload=match_payload,
+                    passed=None,
+                    bot_id_override=bot_id,
+                    bot_name_override=bot_name,
+                )
+                db.session.commit()
+            except Exception as exc:
+                db.session.rollback()
+                current_app.logger.warning("Async practice match save failed: %s", exc)
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
 
 
 @arena_bp.route("/api/grid-preview", methods=["POST"])
@@ -654,13 +692,14 @@ def api_grid_preview():
         is_admin=is_admin,
     )
     seed = int(payload.get("seed") or 2026)
+    player_count = max(2, min(4, int(payload.get("player_count") or 4)))
     grid, mask, spawns = build_shaped_grid(
         rows=rows,
         cols=cols,
         shape=shape,
         wall_density=wall_density,
         seed=seed,
-        player_count=4,
+        player_count=player_count,
     )
     playable_cells = sum(mask[r][c] for r in range(rows) for c in range(cols))
     interior_walls = sum(1 for r in range(rows) for c in range(cols) if mask[r][c] == 1 and grid[r][c] == -1)
@@ -694,11 +733,19 @@ def api_practice_match():
     if not isinstance(bot_ids, list) or not (2 <= len(bot_ids) <= 4):
         return jsonify({"success": False, "error": "Sélectionnez entre 2 et 4 participants."}), 400
 
-    participants = []
-    for raw_id in bot_ids:
-        bot = db.session.get(ArenaBot, int(raw_id))
+    int_ids = [int(raw_id) for raw_id in bot_ids]
+    bots_by_id = {
+        b.id: b
+        for b in ArenaBot.query.filter(ArenaBot.id.in_(set(int_ids))).all()
+    }
+
+    ordered_bots: List[Dict[str, Any]] = []
+    my_bot_id: Optional[int] = None
+    my_bot_name: Optional[str] = None
+    for bid in int_ids:
+        bot = bots_by_id.get(bid)
         if bot is None:
-            return jsonify({"success": False, "error": f"Bot introuvable: {raw_id}"}), 404
+            return jsonify({"success": False, "error": f"Bot introuvable: {bid}"}), 404
         # Students may practice with their own bots, Basic heuristics, or classmates' Official bots
         if not is_admin:
             if bot.is_benchmark:
@@ -711,7 +758,55 @@ def api_practice_match():
                 return jsonify({"success": False, "error": "Ce bot privé n'est pas disponible."}), 403
         if not bot.compiled_ok:
             return jsonify({"success": False, "error": f"Le bot '{bot.name}' ne compile pas."}), 400
-        participants.append(build_participant_spec_from_model(bot))
+        if viewer_id is not None and bot.user_id == viewer_id and my_bot_id is None:
+            my_bot_id = bot.id
+            my_bot_name = bot.name
+        ordered_bots.append({
+            "id": bot.id,
+            "user_id": bot.user_id,
+            "name": bot.name,
+            "is_benchmark": bool(bot.is_benchmark),
+            "difficulty_tier": bot.difficulty_tier,
+            "engine_kind": bot.engine_kind,
+            "builtin_key": bot.builtin_key,
+            "source_code": bot.source_code or "",
+        })
+
+    def _compile_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
+        if entry["engine_kind"] == "python_builtin":
+            return {
+                "key": f"bot_{entry['id']}",
+                "bot_id": entry["id"],
+                "user_id": entry["user_id"],
+                "name": entry["name"],
+                "kind": "benchmark",
+                "subtitle": f"IA · {entry['difficulty_tier'] or 'basic'}",
+                "engine_kind": "python_builtin",
+                "builtin_key": entry["builtin_key"],
+            }
+        compiled = compile_bot_safe(entry["source_code"], name=entry["name"])
+        if not compiled.success:
+            raise ValueError(f"Le bot '{entry['name']}' contient des erreurs de compilation.")
+        return {
+            "key": f"bot_{entry['id']}",
+            "bot_id": entry["id"],
+            "user_id": entry["user_id"],
+            "name": entry["name"],
+            "kind": "benchmark" if entry["is_benchmark"] else "student",
+            "subtitle": f"IA · {entry['difficulty_tier']}" if entry["is_benchmark"] else "Bot Étudiant (.algo)",
+            "engine_kind": "algo",
+            "python_code": compiled.python_code,
+        }
+
+    algo_count = sum(1 for e in ordered_bots if e["engine_kind"] != "python_builtin")
+    try:
+        if algo_count > 1:
+            with ThreadPoolExecutor(max_workers=algo_count) as pool:
+                participants = list(pool.map(_compile_entry, ordered_bots))
+        else:
+            participants = [_compile_entry(e) for e in ordered_bots]
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
 
     shape, rows, cols, max_turns, wall_density = normalize_grid_config(
         shape=payload.get("grid_shape", "square"),
@@ -739,22 +834,15 @@ def api_practice_match():
     except Exception as exc:
         return jsonify({"success": False, "error": str(exc)}), 400
 
-    # Record practice match in student's personal match history
+    # Persist practice match asynchronously so the browser begins playback immediately
     if viewer_id is not None:
-        my_bot_in_match = None
-        for raw_id in bot_ids:
-            b = db.session.get(ArenaBot, int(raw_id))
-            if b is not None and b.user_id == viewer_id:
-                my_bot_in_match = b
-                break
-        _record_student_match(
+        _record_practice_match_async(
+            app_obj=current_app._get_current_object(),
             user_id=viewer_id,
-            bot=my_bot_in_match,
-            match_type="practice",
+            bot_id=my_bot_id,
+            bot_name=my_bot_name,
             match_payload=replay,
-            passed=None,
         )
-        db.session.commit()
 
     return jsonify({"success": True, "replay": replay})
 

@@ -1,0 +1,32 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction RechercheDichotomique(T[100] : Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
+Var
+    milieu : Entier;
+Debut
+    Si gauche > droite Alors
+        Retourner(-1);
+    FinSi
+    milieu := (gauche + droite) Div 2;
+    Si T[milieu] = cible Alors
+        Retourner(milieu);
+    FinSi
+    Si cible < T[milieu] Alors
+        Retourner(RechercheDichotomique(T, gauche, milieu - 1, cible));
+    Sinon
+        Retourner(RechercheDichotomique(T, milieu + 1, droite, cible));
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestDichotomie;
+Var
+    T[100] : Entier;
+    n, i, cible : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Lire(cible);
+    Ecrire(RechercheDichotomique(T, 0, n - 1, cible));
+Fin.

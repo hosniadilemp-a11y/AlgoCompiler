@@ -1,0 +1,31 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction Binomial(n : Entier, k : Entier) : Entier
+Var
+    C[30][30] : Entier;
+    i, j : Entier;
+Debut
+    Si (k < 0) Ou (k > n) Alors
+        Retourner(0);
+    FinSi
+    Pour i := 0 a n Faire
+        Pour j := 0 a k Faire
+            Si j <= i Alors
+                Si (j = 0) Ou (j = i) Alors
+                    C[i][j] := 1;
+                Sinon
+                    C[i][j] := C[i - 1][j - 1] + C[i - 1][j];
+                FinSi
+            FinSi
+        FinPour
+    FinPour
+    Retourner(C[n][k]);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestBinomial;
+Var
+    n, k : Entier;
+Debut
+    Lire(n, k);
+    Ecrire(Binomial(n, k));
+Fin.

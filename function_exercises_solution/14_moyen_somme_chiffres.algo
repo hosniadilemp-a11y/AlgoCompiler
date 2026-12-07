@@ -1,0 +1,18 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction SommeChiffres(n : Entier) : Entier
+Debut
+    Si n < 10 Alors
+        Retourner(n);
+    Sinon
+        Retourner((n Mod 10) + SommeChiffres(n Div 10));
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestSommeChiffres;
+Var
+    n : Entier;
+Debut
+    Lire(n);
+    Ecrire(SommeChiffres(n));
+Fin.

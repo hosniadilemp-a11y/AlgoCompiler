@@ -1,0 +1,50 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure FusionnerTries(A[100] : Entier, nA : Entier, B[100] : Entier, nB : Entier, R[200] : Entier)
+Var
+    i, j, k : Entier;
+Debut
+    i := 0;
+    j := 0;
+    k := 0;
+    TantQue (i < nA) Et (j < nB) Faire
+        Si A[i] <= B[j] Alors
+            R[k] := A[i];
+            i := i + 1;
+        Sinon
+            R[k] := B[j];
+            j := j + 1;
+        FinSi
+        k := k + 1;
+    FinTantQue
+    TantQue i < nA Faire
+        R[k] := A[i];
+        i := i + 1;
+        k := k + 1;
+    FinTantQue
+    TantQue j < nB Faire
+        R[k] := B[j];
+        j := j + 1;
+        k := k + 1;
+    FinTantQue
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestFusion;
+Var
+    A[100], B[100], R[200] : Entier;
+    nA, nB, i : Entier;
+Debut
+    Lire(nA);
+    Pour i := 0 a nA - 1 Faire
+        Lire(A[i]);
+    FinPour
+    Lire(nB);
+    Pour i := 0 a nB - 1 Faire
+        Lire(B[i]);
+    FinPour
+    FusionnerTries(A, nA, B, nB, R);
+    Pour i := 0 a nA + nB - 1 Faire
+        Ecrire(R[i]);
+        Si i < nA + nB - 1 Alors Ecrire(" "); FinSi
+    FinPour
+Fin.

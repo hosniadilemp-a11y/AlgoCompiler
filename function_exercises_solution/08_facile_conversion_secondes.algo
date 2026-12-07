@@ -1,0 +1,20 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure ConvertirSecondes(total : Entier, h : ^Entier, m : ^Entier, s : ^Entier)
+Var
+    reste : Entier;
+Debut
+    h^ := total Div 3600;
+    reste := total Mod 3600;
+    m^ := reste Div 60;
+    s^ := reste Mod 60;
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestConvertir;
+Var
+    total, h, m, s : Entier;
+Debut
+    Lire(total);
+    ConvertirSecondes(total, &h, &m, &s);
+    Ecrire(h, m, s);
+Fin.

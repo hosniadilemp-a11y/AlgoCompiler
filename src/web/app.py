@@ -234,7 +234,7 @@ def get_submitted_csrf_token():
 
 
 def csrf_error_response():
-    if request.is_json or request.path.startswith('/api/') or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+    if request.is_json or request.path.startswith('/api/') or '/api/' in request.path or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return jsonify({'success': False, 'error': 'Invalid or missing CSRF token'}), 400
 
     flash('Votre session a expiré. Veuillez réessayer.', 'danger')
@@ -588,6 +588,18 @@ def challenges_redirect():
 def announcement():
     return render_template('announcement.html')
 
+
+@app.route('/download/vscode-extension')
+def download_vscode_extension():
+    downloads_dir = os.path.join(app.root_path, 'static', 'downloads')
+    return send_from_directory(
+        downloads_dir,
+        'algocompiler-1.1.0.vsix',
+        as_attachment=True,
+        download_name='algocompiler-1.1.0.vsix',
+        mimetype='application/vsix',
+    )
+
 from flask import send_from_directory
 @app.route('/favicon.ico')
 def favicon():
@@ -657,6 +669,7 @@ def challenge_page(problem_id):
         return render_template('errors.html'), 403
     if current_user.is_authenticated:
         get_or_create_active_attempt_session(current_user.id, problem_id)
+        record_live_challenge_activity(problem_id, current_user.id, current_user.name, state='coding')
     return render_template('challenge.html', problem_id=problem_id)
 
 def utcnow():
@@ -2893,12 +2906,30 @@ def submit_code():
     if isinstance(result, tuple):
         python_code, errors = result
         if errors:
+            if current_user.is_authenticated:
+                first_err = errors[0] if isinstance(errors, list) and errors else errors
+                err_msg = first_err.get('message', '') if isinstance(first_err, dict) else str(first_err)
+                record_live_challenge_activity(
+                    problem.id,
+                    current_user.id,
+                    current_user.name,
+                    state='compile_error',
+                    last_error=str(err_msg)[:140],
+                )
             # Return structured errors exactly as expected by frontend mapping
             return jsonify({'success': False, 'error': 'Compilation failed', 'details': errors})
     else:
         python_code = result
         
     if not python_code:
+        if current_user.is_authenticated:
+            record_live_challenge_activity(
+                problem.id,
+                current_user.id,
+                current_user.name,
+                state='compile_error',
+                last_error='Erreur de syntaxe',
+            )
         return jsonify({'success': False, 'error': 'Compilation failed (Syntax Error)'})
     
     
@@ -3001,8 +3032,25 @@ def submit_code():
         schedule_global_user_stats_refresh()
         schedule_user_level_refresh(current_user.id)
         level_refresh_scheduled = True
+        record_live_challenge_activity(
+            problem.id,
+            current_user.id,
+            current_user.name,
+            state=('passed' if all_passed else ('partial' if passed_count > 0 else 'failed')),
+            last_error=('' if all_passed else None),
+        )
         submit_timings['persist_submission_ms'] = round((time.perf_counter() - stage_started_at) * 1000, 3)
     else:
+        if current_user.is_authenticated and not execute_all:
+            record_live_challenge_activity(
+                problem.id,
+                current_user.id,
+                current_user.name,
+                state='testing',
+                public_passed=passed_count,
+                public_total=total_count,
+                last_error='',
+            )
         submit_timings['persist_submission_ms'] = 0.0
 
     submit_timings['total_ms'] = round((time.perf_counter() - submit_started_at) * 1000, 3)
@@ -4590,62 +4638,302 @@ def equip_user_title():
         'message': f"{len(clean_titles)} titre(s) équipé(s) avec succès !"
     })
 
+LIVE_CHALLENGE_PRESENCE_LOCK = threading.Lock()
+LIVE_CHALLENGE_PRESENCE = {}
+LIVE_ONLINE_TTL_SECONDS = 45
+LIVE_PRESENCE_RETENTION_SECONDS = 24 * 3600
+
+
+def record_live_challenge_activity(
+    problem_id,
+    user_id,
+    user_name,
+    state=None,
+    public_passed=None,
+    public_total=None,
+    code_lines=None,
+    last_error=None,
+):
+    """Record real-time student activity/presence on a specific challenge."""
+    if not problem_id or not user_id:
+        return
+    now_ts = time.time()
+    key = (int(problem_id), int(user_id))
+    with LIVE_CHALLENGE_PRESENCE_LOCK:
+        entry = LIVE_CHALLENGE_PRESENCE.get(key)
+        if entry is None:
+            entry = {
+                'user_id': int(user_id),
+                'name': user_name or f'User {user_id}',
+                'state': state or 'coding',
+                'started_ts': now_ts,
+                'last_ping_ts': now_ts,
+                'public_passed': 0,
+                'public_total': 0,
+                'code_lines': 0,
+                'last_error': '',
+            }
+            LIVE_CHALLENGE_PRESENCE[key] = entry
+        else:
+            if user_name:
+                entry['name'] = user_name
+            entry['last_ping_ts'] = now_ts
+            if state is not None:
+                entry['state'] = state
+
+        if public_passed is not None:
+            entry['public_passed'] = int(public_passed)
+        if public_total is not None:
+            entry['public_total'] = int(public_total)
+        if code_lines is not None:
+            try:
+                entry['code_lines'] = max(0, int(code_lines))
+            except (TypeError, ValueError):
+                pass
+        if last_error is not None:
+            entry['last_error'] = str(last_error)[:140]
+
+        # Lazily prune entries older than 24h
+        stale_cutoff = now_ts - LIVE_PRESENCE_RETENTION_SECONDS
+        stale_keys = [
+            k for k, v in LIVE_CHALLENGE_PRESENCE.items()
+            if v.get('last_ping_ts', 0) < stale_cutoff
+        ]
+        for k in stale_keys:
+            LIVE_CHALLENGE_PRESENCE.pop(k, None)
+
+
+def count_live_online_for_problem(problem_id):
+    now_ts = time.time()
+    pid = int(problem_id)
+    with LIVE_CHALLENGE_PRESENCE_LOCK:
+        return sum(
+            1
+            for (k_pid, _uid), v in LIVE_CHALLENGE_PRESENCE.items()
+            if k_pid == pid and (now_ts - v.get('last_ping_ts', 0)) <= LIVE_ONLINE_TTL_SECONDS
+        )
+
+
+@app.route('/api/challenge/<int:problem_id>/heartbeat', methods=['POST'])
+def live_challenge_heartbeat(problem_id):
+    if not current_user.is_authenticated:
+        return jsonify({
+            'success': True,
+            'authenticated': False,
+            'online_count': count_live_online_for_problem(problem_id),
+        })
+
+    data = request.get_json(silent=True) or {}
+    code_lines = data.get('code_lines')
+    record_live_challenge_activity(
+        problem_id,
+        current_user.id,
+        current_user.name,
+        code_lines=code_lines,
+    )
+    return jsonify({
+        'success': True,
+        'authenticated': True,
+        'online_count': count_live_online_for_problem(problem_id),
+    })
+
+
 @app.route('/api/challenge/<int:problem_id>/live')
 def live_contest(problem_id):
-    from web.models import ChallengeSubmission
     import datetime
-    
-    # Simplified real-time tracking: only consider submissions from the last 24 hours
-    cutoff = datetime.datetime.utcnow() - datetime.timedelta(hours=24)
     from sqlalchemy.orm import joinedload
-    submissions = ChallengeSubmission.query.options(joinedload(ChallengeSubmission.user)).filter(
-        ChallengeSubmission.problem_id == problem_id,
-        ChallengeSubmission.timestamp >= cutoff
-    ).all()
-    
+
+    try:
+        window_hours = int(request.args.get('window_hours', 24))
+    except (TypeError, ValueError):
+        window_hours = 24
+    window_hours = max(1, min(168, window_hours))
+
+    now_utc = utcnow()
+    cutoff = now_utc - datetime.timedelta(hours=window_hours)
+    now_ts = time.time()
+
+    total_problem_tests = TestCase.query.filter_by(problem_id=problem_id).count()
+
+    submissions = (
+        ChallengeSubmission.query
+        .options(joinedload(ChallengeSubmission.user))
+        .filter(
+            ChallengeSubmission.problem_id == problem_id,
+            ChallengeSubmission.timestamp >= cutoff,
+        )
+        .order_by(ChallengeSubmission.timestamp.asc())
+        .all()
+    )
+
+    sessions = (
+        ChallengeAttemptSession.query
+        .options(joinedload(ChallengeAttemptSession.user))
+        .filter(
+            ChallengeAttemptSession.problem_id == problem_id,
+            ChallengeAttemptSession.started_at >= cutoff,
+        )
+        .all()
+    )
+
+    with LIVE_CHALLENGE_PRESENCE_LOCK:
+        presence_snapshot = {
+            uid: dict(val)
+            for (pid, uid), val in LIVE_CHALLENGE_PRESENCE.items()
+            if pid == int(problem_id)
+        }
+
     user_map = {}
-    for s in submissions:
-        uid = s.user_id
+
+    def _ensure_entry(uid, user_obj=None, fallback_name=None):
         if uid not in user_map:
             user_map[uid] = {
-                'user': s.user,
+                'user_id': uid,
+                'name': (user_obj.name if user_obj else None) or fallback_name or f"User {uid}",
+                'user_obj': user_obj,
                 'attempts': 0,
-                'best_score': 0,
+                'best_score': 0.0,
                 'passed': False,
-                'best_time': 999999
+                'best_time': None,
+                'tests_passed': 0,
+                'tests_total': total_problem_tests,
+                'started_at': None,
+                'completed_at': None,
+                'last_submission_at': None,
             }
-        
-        entry = user_map[uid]
+        elif user_obj is not None and not user_map[uid]['user_obj']:
+            user_map[uid]['user_obj'] = user_obj
+            user_map[uid]['name'] = user_obj.name
+        return user_map[uid]
+
+    for s in submissions:
+        entry = _ensure_entry(s.user_id, user_obj=s.user)
         entry['attempts'] += 1
-        
-        if s.score > entry['best_score']:
-            entry['best_score'] = s.score
-            entry['best_time'] = s.time_taken_seconds
-            entry['passed'] = s.passed
-        elif s.score == entry['best_score'] and s.time_taken_seconds < entry['best_time']:
-            entry['best_time'] = s.time_taken_seconds
+        entry['last_submission_at'] = s.timestamp
+        if s.score > entry['best_score'] or (s.score == entry['best_score'] and entry['best_time'] is None):
+            entry['best_score'] = float(s.score or 0.0)
+            entry['best_time'] = int(s.time_taken_seconds or 0)
+            entry['passed'] = bool(s.passed)
+            entry['tests_passed'] = int(s.test_cases_passed or 0)
+            entry['tests_total'] = int(s.test_cases_total or total_problem_tests or 0)
+        elif s.score == entry['best_score'] and int(s.time_taken_seconds or 0) < (entry['best_time'] or 999999):
+            entry['best_time'] = int(s.time_taken_seconds or 0)
+            entry['passed'] = entry['passed'] or bool(s.passed)
+
+    for sess in sessions:
+        entry = _ensure_entry(sess.user_id, user_obj=sess.user)
+        if entry['started_at'] is None or (sess.started_at and sess.started_at < entry['started_at']):
+            entry['started_at'] = sess.started_at
+        if sess.completed_at is not None:
+            entry['completed_at'] = sess.completed_at
+
+    for uid, pdata in presence_snapshot.items():
+        entry = _ensure_entry(uid, fallback_name=pdata.get('name'))
+        entry['presence'] = pdata
 
     results = []
+    summary = {
+        'total_participants': 0,
+        'online_now': 0,
+        'passed': 0,
+        'partial': 0,
+        'failed': 0,
+        'in_progress': 0,
+    }
+
     for uid, data in user_map.items():
-        status = 'Échoué'
+        pdata = data.get('presence') or {}
+        last_ping = pdata.get('last_ping_ts')
+        is_online = bool(last_ping is not None and (now_ts - last_ping) <= LIVE_ONLINE_TTL_SECONDS)
+
+        if not is_online and data['user_obj'] is not None and data['user_obj'].last_seen and data['completed_at'] is None:
+            ls = data['user_obj'].last_seen
+            if ls.tzinfo is not None:
+                ls = ls.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+            if (now_utc - ls).total_seconds() <= 60:
+                is_online = True
+
+        public_passed = int(pdata.get('public_passed') or 0)
+        public_total = int(pdata.get('public_total') or 0)
+        activity_state = pdata.get('state') or 'coding'
+
         if data['passed']:
             status = 'Réussi'
+            summary['passed'] += 1
         elif data['best_score'] > 0:
             status = 'Partiel'
-            
+            summary['partial'] += 1
+        elif data['attempts'] > 0:
+            status = 'Échoué'
+            summary['failed'] += 1
+        elif activity_state == 'compile_error':
+            status = 'Erreur comp.'
+            summary['in_progress'] += 1
+        elif public_total > 0:
+            status = 'Test public'
+            summary['in_progress'] += 1
+        else:
+            status = 'En cours'
+            summary['in_progress'] += 1
+
+        summary['total_participants'] += 1
+        if is_online:
+            summary['online_now'] += 1
+
+        if data['attempts'] > 0 and data['best_time'] is not None:
+            time_taken = int(data['best_time'])
+            is_elapsed_live = False
+        elif data['started_at'] is not None:
+            time_taken = max(0, int((now_utc - data['started_at']).total_seconds()))
+            is_elapsed_live = True
+        elif pdata.get('started_ts'):
+            time_taken = max(0, int(now_ts - pdata['started_ts']))
+            is_elapsed_live = True
+        else:
+            time_taken = 0
+            is_elapsed_live = False
+
+        last_activity_ago = max(0, int(now_ts - last_ping)) if last_ping is not None else None
+
         results.append({
             'user_id': uid,
-            'name': data['user'].name if data['user'] else f"User {uid}",
+            'name': data['name'],
             'score': round(data['best_score'], 1),
-            'time_taken': data['best_time'] if data['best_time'] != 999999 else 0,
+            'time_taken': time_taken,
+            'is_elapsed_live': is_elapsed_live,
             'attempts': data['attempts'],
+            'tests_passed': data['tests_passed'],
+            'tests_total': data['tests_total'],
+            'public_passed': public_passed,
+            'public_total': public_total,
+            'code_lines': int(pdata.get('code_lines') or 0),
+            'last_error': pdata.get('last_error') or '',
+            'is_online': is_online,
+            'last_activity_ago': last_activity_ago,
+            'trying_again': bool(not data['passed'] and data['attempts'] > 0 and is_online),
             'status': status,
-            'passed': data['passed']
+            'passed': data['passed'],
         })
-        
-    results.sort(key=lambda x: (-x['score'], x['time_taken']))
-    
-    return jsonify({'success': True, 'leaderboard': results})
+
+    results.sort(
+        key=lambda x: (
+            -int(x['passed']),
+            -x['score'],
+            -int(x['attempts'] > 0),
+            -x['public_passed'],
+            -int(x['is_online']),
+            x['time_taken'],
+        )
+    )
+
+    return jsonify({
+        'success': True,
+        'problem_id': problem_id,
+        'total_tests': total_problem_tests,
+        'summary': summary,
+        'leaderboard': results,
+        'updated_at': now_utc.isoformat() + 'Z',
+    })
 
 
 @app.route('/api/chat/message', methods=['POST'])

@@ -1093,8 +1093,11 @@
             <p>Liste complète et activité individuelle</p>
           </div>
           <div class="panel">
-            <div class="filter-bar">
+            <div class="filter-bar" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
               <input type="text" id="userSearch" placeholder="🔍 Rechercher par nom ou email…" oninput="filterUsers()">
+              <button type="button" class="btn btn-primary" onclick="openBulkUsersModal()">
+                <i class="fas fa-user-plus"></i> Créer une classe (en masse)
+              </button>
             </div>
             <div class="table-wrap">
               <table>
@@ -2422,14 +2425,54 @@
     // ── Live Contest ──────────────────────────────────────────────────────────────
     let liveModalInterval;
     let liveContestProblemId = null;
+    let adminLiveFilter = 'all';
+    let lastAdminLiveData = null;
+
+    function escapeLiveHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatLiveDuration(secs) {
+      const s = Math.max(0, Number(secs) || 0);
+      if (s < 60) return s + 's';
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}m ${rem}s`;
+    }
+
+    function setAdminLiveFilter(filterKey, btnEl) {
+      adminLiveFilter = filterKey || 'all';
+      document.querySelectorAll('#admin-live-filters button').forEach((b) => {
+        b.classList.remove('btn-primary');
+        b.style.opacity = '0.75';
+      });
+      if (btnEl) {
+        btnEl.classList.add('btn-primary');
+        btnEl.style.opacity = '1';
+      }
+      renderAdminLiveContestTable(lastAdminLiveData);
+    }
 
     function openLiveContest(id, title) {
       liveContestProblemId = id;
-      document.querySelector('#live-contest-modal h3').innerHTML = `<i class="fas fa-users" style="color:#ff9800; animation: pulse 2s infinite;"></i> En direct: ${title}`;
+      adminLiveFilter = 'all';
+      const heading = document.querySelector('#live-contest-modal h3');
+      if (heading) {
+        heading.innerHTML = `<i class="fas fa-users" style="color:#ff9800; animation: pulse 2s infinite;"></i> En direct : ${escapeLiveHtml(title)}`;
+      }
+      document.querySelectorAll('#admin-live-filters button').forEach((b, idx) => {
+        b.classList.toggle('btn-primary', idx === 0);
+        b.style.opacity = idx === 0 ? '1' : '0.75';
+      });
       document.getElementById('live-contest-modal').classList.add('open');
       fetchAdminLiveContestData();
       if (liveModalInterval) clearInterval(liveModalInterval);
-      liveModalInterval = setInterval(fetchAdminLiveContestData, 5000);
+      liveModalInterval = setInterval(fetchAdminLiveContestData, 3000);
     }
 
     function closeLiveModal() {
@@ -2444,49 +2487,135 @@
       }
     });
 
+    function renderAdminLiveContestTable(data) {
+      const summaryEl = document.getElementById('admin-live-summary');
+      const tbody = document.getElementById('live-contest-body');
+      if (!tbody) return;
+
+      if (summaryEl && data && data.summary) {
+        const sm = data.summary;
+        summaryEl.innerHTML = `
+          <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(46,204,113,0.14); color:#2ecc71; border:1px solid rgba(46,204,113,0.3);"><strong>${sm.online_now || 0}</strong> en ligne</span>
+          <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.25);"><strong>${sm.total_participants || 0}</strong> participants</span>
+          <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(46,204,113,0.14); color:#2ecc71; border:1px solid rgba(46,204,113,0.3);"><strong>${sm.passed || 0}</strong> réussis</span>
+          <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(241,196,15,0.14); color:#f1c40f; border:1px solid rgba(241,196,15,0.3);"><strong>${sm.partial || 0}</strong> partiels</span>
+          <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(88,166,255,0.14); color:#58a6ff; border:1px solid rgba(88,166,255,0.3);"><strong>${sm.in_progress || 0}</strong> en cours</span>
+        `;
+      }
+
+      if (!data || !data.success || !data.leaderboard || data.leaderboard.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:#8b949e;">Aucun étudiant actif ou aucune soumission pour le moment.</td></tr>';
+        return;
+      }
+
+      const filtered = data.leaderboard.filter((u) => {
+        if (adminLiveFilter === 'online') return Boolean(u.is_online);
+        if (adminLiveFilter === 'passed') return Boolean(u.passed);
+        if (adminLiveFilter === 'stuck') return !u.passed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:#8b949e;">Aucun étudiant ne correspond à ce filtre.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((user, idx) => {
+        let color = 'inherit';
+        let bg = 'transparent';
+        let accent = '#8b949e';
+        let badgeBg = 'rgba(139,148,158,0.18)';
+        let badgeIcon = 'fa-hourglass-half';
+
+        if (user.status === 'Réussi') {
+          color = '#2ecc71';
+          bg = 'rgba(46, 204, 113, 0.06)';
+          accent = '#2ecc71';
+          badgeBg = 'rgba(46, 204, 113, 0.2)';
+          badgeIcon = 'fa-check-circle';
+        } else if (user.status === 'Partiel') {
+          color = '#f1c40f';
+          bg = 'rgba(241, 196, 15, 0.06)';
+          accent = '#f1c40f';
+          badgeBg = 'rgba(241, 196, 15, 0.2)';
+          badgeIcon = 'fa-adjust';
+        } else if (user.status === 'Test public' || user.status === 'En cours') {
+          color = '#58a6ff';
+          bg = 'rgba(88, 166, 255, 0.05)';
+          accent = '#58a6ff';
+          badgeBg = 'rgba(88, 166, 255, 0.18)';
+          badgeIcon = user.status === 'Test public' ? 'fa-vial' : 'fa-code';
+        } else {
+          color = '#e74c3c';
+          bg = 'rgba(231, 76, 60, 0.05)';
+          accent = '#e74c3c';
+          badgeBg = 'rgba(231, 76, 60, 0.2)';
+          badgeIcon = 'fa-times-circle';
+        }
+
+        const onlineDot = user.is_online
+          ? '<span title="En ligne" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#2ecc71; margin-right:6px;"></span>'
+          : '<span title="Hors ligne" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#6e7681; margin-right:6px;"></span>';
+
+        const metaParts = [];
+        if (user.code_lines) metaParts.push(`${user.code_lines} lignes`);
+        if (user.last_activity_ago !== null && user.last_activity_ago !== undefined) {
+          metaParts.push(user.last_activity_ago < 5 ? 'actif à l’instant' : `il y a ${formatLiveDuration(user.last_activity_ago)}`);
+        }
+        const metaSub = metaParts.length ? `<div style="font-size:0.75rem; color:#8b949e; font-weight:normal; margin-top:2px;">${escapeLiveHtml(metaParts.join(' · '))}</div>` : '';
+
+        let progressHtml = '';
+        if (user.attempts > 0) {
+          const pct = Math.max(0, Math.min(100, Number(user.score) || 0));
+          const testsLabel = user.tests_total > 0 ? ` (${user.tests_passed}/${user.tests_total} tests)` : '';
+          progressHtml = `
+            <div style="font-weight:600;">${pct}%<span style="font-size:0.8em; opacity:0.8;">${testsLabel}</span></div>
+            <div style="height:5px; border-radius:999px; background:rgba(148,163,184,0.2); margin-top:4px; overflow:hidden; max-width:160px;">
+              <div style="height:100%; width:${pct}%; background:${accent};"></div>
+            </div>
+          `;
+        } else if (user.public_total > 0) {
+          const pubPct = Math.round((user.public_passed / user.public_total) * 100);
+          progressHtml = `<span style="font-size:0.86rem; color:#58a6ff;">Tests publics : ${user.public_passed}/${user.public_total} (${pubPct}%)</span>`;
+        } else {
+          progressHtml = `<span style="font-size:0.84rem; color:#8b949e;">En train de coder</span>`;
+        }
+
+        const timeLabel = user.is_elapsed_live
+          ? `<span style="opacity:0.85;">En cours · ${formatLiveDuration(user.time_taken)}</span>`
+          : formatLiveDuration(user.time_taken);
+
+        let statusBadge = `<span style="font-size:0.82rem; background:${badgeBg}; color:${accent}; padding:4px 8px; border-radius:12px; font-weight:bold; white-space:nowrap;"><i class="fas ${badgeIcon}"></i> ${escapeLiveHtml(user.status)}</span>`;
+        if (user.trying_again) {
+          statusBadge += ' <span style="font-size:0.75rem; background:rgba(0,123,255,0.2); color:#58a6ff; padding:3px 7px; border-radius:10px; white-space:nowrap;"><i class="fas fa-sync fa-spin" style="font-size:0.65rem;"></i> Retente</span>';
+        }
+        if (user.last_error && user.status === 'Erreur comp.') {
+          statusBadge += `<div style="font-size:0.74rem; color:#e74c3c; margin-top:4px; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeLiveHtml(user.last_error)}">${escapeLiveHtml(user.last_error)}</div>`;
+        }
+
+        return `
+          <tr style="border-bottom: 1px solid #21262d; background: ${bg}; transition: background 0.3s; color: ${color};">
+            <td style="padding: 10px 12px; font-weight:bold;">${idx + 1}</td>
+            <td style="padding: 10px 12px; font-weight:bold;">${onlineDot}${escapeLiveHtml(user.name)}${metaSub}</td>
+            <td style="padding: 10px 12px;">${progressHtml}</td>
+            <td style="padding: 10px 12px; white-space:nowrap;">${timeLabel}</td>
+            <td style="padding: 10px 12px;">${user.attempts}</td>
+            <td style="padding: 10px 12px;">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     async function fetchAdminLiveContestData() {
       if (!liveContestProblemId) return;
       try {
         const timestamp = new Date().getTime();
-        const res = await fetch(`/api/challenge/${liveContestProblemId}/live?_t=${timestamp}`);
+        const res = await fetch(`/api/challenge/${liveContestProblemId}/live?_t=${timestamp}`, {
+          cache: 'no-store',
+        });
         const data = await res.json();
-
-        const tbody = document.getElementById('live-contest-body');
-        if (!data.success || !data.leaderboard || data.leaderboard.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:#8b949e;">Aucune soumission pour le moment.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = data.leaderboard.map((user, idx) => {
-          let color = 'inherit';
-          let bg = 'transparent';
-          let statusBadge = '';
-
-          if (user.status === 'Réussi') {
-            color = '#2ecc71';
-            bg = 'rgba(46, 204, 113, 0.05)';
-            statusBadge = '<span style="font-size:0.85rem; background:rgba(46, 204, 113, 0.2); color:#2ecc71; padding:4px 8px; border-radius:12px; font-weight:bold;"><i class="fas fa-check-circle"></i> Réussi</span>';
-          } else if (user.status === 'Partiel') {
-            color = '#f1c40f';
-            bg = 'rgba(241, 196, 15, 0.05)';
-            statusBadge = '<span style="font-size:0.85rem; background:rgba(241, 196, 15, 0.2); color:#f1c40f; padding:4px 8px; border-radius:12px; font-weight:bold;"><i class="fas fa-exclamation-circle"></i> Partiel</span>';
-          } else {
-            color = '#e74c3c';
-            bg = 'rgba(231, 76, 60, 0.05)';
-            statusBadge = '<span style="font-size:0.85rem; background:rgba(231, 76, 60, 0.2); color:#e74c3c; padding:4px 8px; border-radius:12px; font-weight:bold;"><i class="fas fa-times-circle"></i> Échoué</span>';
-          }
-
-          return `
-            <tr style="border-bottom: 1px solid #21262d; background: ${bg}; transition: background 0.3s; color: ${color};">
-              <td style="padding: 12px; font-weight:bold;">${idx + 1}</td>
-              <td style="padding: 12px; font-weight:bold;">${user.name}</td>
-              <td style="padding: 12px;">${user.score}%</td>
-              <td style="padding: 12px;">${user.time_taken}s</td>
-              <td style="padding: 12px;">${user.attempts}</td>
-              <td style="padding: 12px;">${statusBadge}</td>
-            </tr>
-          `;
-        }).join('');
+        lastAdminLiveData = data;
+        renderAdminLiveContestTable(data);
       } catch (err) {
         console.error("Error fetching live contest", err);
       }
@@ -2640,6 +2769,100 @@ Copié dans la console.`);
       } catch (err) { toast(err.message, 'error'); }
     }
 
+    // ── Bulk Classroom Users Creator ────────────────────────────────────────────
+    let bulkMode = 'generate';
+    let lastBulkCreatedRows = [];
+
+    function openBulkUsersModal() {
+      bulkMode = 'generate';
+      lastBulkCreatedRows = [];
+      setBulkMode('generate');
+      $('bulkResultsBox').style.display = 'none';
+      $('bulkResultsBody').innerHTML = '';
+      $('bulkUsersModal').classList.add('open');
+    }
+
+    function closeBulkUsersModal() {
+      $('bulkUsersModal').classList.remove('open');
+    }
+
+    function setBulkMode(mode) {
+      bulkMode = mode === 'list' ? 'list' : 'generate';
+      $('bulkTabGenerate').classList.toggle('btn-primary', bulkMode === 'generate');
+      $('bulkTabList').classList.toggle('btn-primary', bulkMode === 'list');
+      $('bulkPaneGenerate').style.display = bulkMode === 'generate' ? 'block' : 'none';
+      $('bulkPaneList').style.display = bulkMode === 'list' ? 'block' : 'none';
+    }
+
+    async function submitBulkUsers() {
+      const btn = $('bulkSubmitBtn');
+      const password = ($('bulkSharedPassword').value || '').trim();
+      if (password.length < 6) {
+        toast('Le mot de passe partagé doit contenir au moins 6 caractères.', 'error');
+        return;
+      }
+
+      const payload = {
+        mode: bulkMode,
+        password,
+        force_password_change: $('bulkForcePwdChange').checked,
+      };
+      if (bulkMode === 'generate') {
+        payload.prefix = $('bulkPrefix').value;
+        payload.domain = $('bulkDomain').value;
+        payload.count = Number($('bulkCount').value || 10);
+        payload.start_index = Number($('bulkStartIdx').value || 1);
+        payload.use_anonymous_pseudo = $('bulkAnonPseudo').checked;
+      } else {
+        payload.lines = $('bulkEmailLines').value;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Création en cours...';
+      try {
+        const res = await api('/admin/api/users/bulk-create', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        lastBulkCreatedRows = res.created || [];
+        $('bulkResultsSummary').textContent = `${res.total_created} compte(s) créé(s), ${res.total_skipped} ignoré(s).`;
+        const rowsHtml = (res.created || []).map((u) => `
+          <tr>
+            <td>${escapeLiveHtml(u.name)}</td>
+            <td>${escapeLiveHtml(u.email)}</td>
+            <td><code>${escapeLiveHtml(u.password)}</code></td>
+          </tr>
+        `).join('');
+        const skippedHtml = (res.skipped || []).map((s) => `
+          <tr style="color:#f1c40f;">
+            <td>—</td>
+            <td>${escapeLiveHtml(s.email)}</td>
+            <td>Ignoré : ${escapeLiveHtml(s.reason)}</td>
+          </tr>
+        `).join('');
+        $('bulkResultsBody').innerHTML = rowsHtml + skippedHtml || '<tr><td colspan="3" style="text-align:center;color:#8b949e;">Aucun résultat.</td></tr>';
+        $('bulkResultsBox').style.display = 'block';
+        toast(`${res.total_created} compte(s) étudiant(s) créé(s) !`);
+        if (typeof loadUsers === 'function') loadUsers();
+      } catch (err) {
+        toast(err.message || 'Erreur lors de la création en masse.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bolt"></i> Créer les comptes';
+      }
+    }
+
+    function copyBulkCsv() {
+      if (!lastBulkCreatedRows.length) return;
+      const lines = ['pseudo,email,mot_de_passe'];
+      for (const r of lastBulkCreatedRows) {
+        lines.push(`${r.name},${r.email},${r.password}`);
+      }
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        toast('Liste CSV copiée dans le presse-papiers !');
+      });
+    }
+
   </script>
 
   <!-- Live Contest Modal -->
@@ -2654,18 +2877,29 @@ Copié dans la console.`);
             style="background:none; border:none; color:inherit; font-size:1.8rem; cursor:pointer;">&times;</button>
         </div>
 
-        <div style="margin-bottom: 15px; font-size: 0.9rem; color: #8b949e; display:flex; gap: 15px;">
-          <span><i class="fas fa-check-circle" style="color:#2ecc71;"></i> Réussi</span>
-          <span><i class="fas fa-exclamation-circle" style="color:#f1c40f;"></i> Partiel</span>
-          <span><i class="fas fa-times-circle" style="color:#e74c3c;"></i> Échoué</span>
+        <div id="admin-live-summary" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom: 14px;">
+          <div style="font-size: 0.85rem; color: #8b949e; display:flex; flex-wrap:wrap; gap: 12px;">
+            <span><i class="fas fa-check-circle" style="color:#2ecc71;"></i> Réussi</span>
+            <span><i class="fas fa-adjust" style="color:#f1c40f;"></i> Partiel</span>
+            <span><i class="fas fa-code" style="color:#58a6ff;"></i> En cours / Test public</span>
+            <span><i class="fas fa-times-circle" style="color:#e74c3c;"></i> Échoué / Erreur</span>
+          </div>
+          <div id="admin-live-filters" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="setAdminLiveFilter('all', this)">Tous</button>
+            <button type="button" class="btn btn-sm" onclick="setAdminLiveFilter('online', this)">En ligne</button>
+            <button type="button" class="btn btn-sm" onclick="setAdminLiveFilter('passed', this)">Réussis</button>
+            <button type="button" class="btn btn-sm" onclick="setAdminLiveFilter('stuck', this)">En cours / Bloqués</button>
+          </div>
         </div>
 
         <table style="width:100%; text-align:left; border-collapse: collapse;">
           <thead>
             <tr style="border-bottom: 2px solid #30363d; background: #0d1117;">
               <th>Pos</th>
-              <th>Utilisateur</th>
-              <th>Tests réussis / Score</th>
+              <th>Étudiant</th>
+              <th>Progression / Score</th>
               <th>Temps</th>
               <th>Tentatives</th>
               <th>Statut</th>
@@ -2678,6 +2912,87 @@ Copié dans la console.`);
             </tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+  <!-- Bulk Classroom Users Modal -->
+  <div id="bulkUsersModal" class="modal-bg">
+    <div class="modal" style="max-width: 680px; padding: 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #30363d; padding-bottom:12px;">
+        <h3 style="margin:0;"><i class="fas fa-users-cog" style="color:#4a6ee0;"></i> Création en masse de comptes étudiants</h3>
+        <button type="button" onclick="closeBulkUsersModal()" style="background:none; border:none; color:inherit; font-size:1.6rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" id="bulkTabGenerate" class="btn btn-sm btn-primary" onclick="setBulkMode('generate')">Générer N comptes</button>
+        <button type="button" id="bulkTabList" class="btn btn-sm" onclick="setBulkMode('list')">Coller une liste d'e-mails</button>
+      </div>
+
+      <div id="bulkPaneGenerate">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.82rem; color:#8b949e;">Préfixe e-mail</label>
+            <input type="text" id="bulkPrefix" class="form-control" value="l1grp1_">
+          </div>
+          <div>
+            <label style="font-size:0.82rem; color:#8b949e;">Domaine e-mail</label>
+            <input type="text" id="bulkDomain" class="form-control" value="algocompiler.local">
+          </div>
+          <div>
+            <label style="font-size:0.82rem; color:#8b949e;">Nombre de comptes (1–100)</label>
+            <input type="number" id="bulkCount" class="form-control" min="1" max="100" value="15">
+          </div>
+          <div>
+            <label style="font-size:0.82rem; color:#8b949e;">Numéro de départ</label>
+            <input type="number" id="bulkStartIdx" class="form-control" min="1" value="1">
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:12px; cursor:pointer;">
+          <input type="checkbox" id="bulkAnonPseudo" checked> Attribuer un pseudo anonyme (<code>Pionnier#XXXX</code>)
+        </label>
+      </div>
+
+      <div id="bulkPaneList" style="display:none; margin-bottom:12px;">
+        <label style="font-size:0.82rem; color:#8b949e; display:block; margin-bottom:6px;">
+          Un étudiant par ligne : <code>email</code> ou <code>email, pseudo</code>
+        </label>
+        <textarea id="bulkEmailLines" class="form-control" rows="6" placeholder="ali@univ.dz, Ali&#10;sara@univ.dz&#10;karim@univ.dz, Karim#1204"></textarea>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end; margin-bottom:14px;">
+        <div>
+          <label style="font-size:0.82rem; color:#8b949e;">Mot de passe partagé initial (min. 6 caractères)</label>
+          <input type="text" id="bulkSharedPassword" class="form-control" value="algo2026">
+        </div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; padding-bottom:8px; cursor:pointer;">
+          <input type="checkbox" id="bulkForcePwdChange"> Forcer le changement à la 1re connexion
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn" onclick="closeBulkUsersModal()">Fermer</button>
+        <button type="button" id="bulkSubmitBtn" class="btn btn-primary" onclick="submitBulkUsers()">
+          <i class="fas fa-bolt"></i> Créer les comptes
+        </button>
+      </div>
+
+      <div id="bulkResultsBox" style="display:none; margin-top:16px; border-top:1px solid #30363d; padding-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong id="bulkResultsSummary"></strong>
+          <button type="button" class="btn btn-sm" onclick="copyBulkCsv()"><i class="fas fa-copy"></i> Copier CSV</button>
+        </div>
+        <div style="max-height:220px; overflow-y:auto; border:1px solid #30363d; border-radius:6px;">
+          <table style="width:100%; font-size:0.85rem; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#0d1117;">
+                <th style="padding:8px;">Pseudo</th>
+                <th style="padding:8px;">E-mail</th>
+                <th style="padding:8px;">Mot de passe / Statut</th>
+              </tr>
+            </thead>
+            <tbody id="bulkResultsBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

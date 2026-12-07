@@ -1,0 +1,20 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction Puissance(a : Entier, b : Entier) : Entier
+Var
+    i, res : Entier;
+Debut
+    res := 1;
+    Pour i := 1 a b Faire
+        res := res * a;
+    FinPour
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPuissance;
+Var
+    a, b : Entier;
+Debut
+    Lire(a, b);
+    Ecrire(Puissance(a, b));
+Fin.

@@ -2,7 +2,7 @@
   "name": "algocompiler",
   "displayName": "AlgoCompiler — Langage Algorithmique",
   "description": "Syntax highlighting, live error diagnostics, IntelliSense, snippets, and one-click execution for the French Algorithmic Language (.algo) powered by AlgoCompiler.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "algocompiler",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -12,12 +12,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/hosniadilemp-a11y/AlgoCompiler.git",
-    "directory": "vscode-algocompiler"
+    "url": "https://github.com/hosniadilemp-a11y/vscode-algocompiler.git"
   },
-  "homepage": "https://github.com/hosniadilemp-a11y/AlgoCompiler",
+  "homepage": "https://github.com/hosniadilemp-a11y/vscode-algocompiler#readme",
   "bugs": {
-    "url": "https://github.com/hosniadilemp-a11y/AlgoCompiler/issues"
+    "url": "https://github.com/hosniadilemp-a11y/vscode-algocompiler/issues"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -42,7 +41,8 @@
     "onLanguage:algo",
     "onCommand:algocompiler.run",
     "onCommand:algocompiler.check",
-    "onCommand:algocompiler.showPython"
+    "onCommand:algocompiler.showPython",
+    "onView:algocompiler.variablesView"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -132,6 +132,24 @@
         "when": "editorTextFocus && editorLangId == algo"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "algocompiler",
+          "title": "AlgoCompiler",
+          "icon": "images/activitybar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "algocompiler": [
+        {
+          "type": "webview",
+          "id": "algocompiler.variablesView",
+          "name": "Inspecteur de Variables"
+        }
+      ]
+    },
     "configuration": {
       "title": "AlgoCompiler",
       "properties": {

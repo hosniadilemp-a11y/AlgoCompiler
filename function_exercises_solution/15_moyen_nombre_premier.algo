@@ -1,0 +1,30 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction EstPremier(n : Entier) : Booleen
+Var
+    d : Entier;
+Debut
+    Si n < 2 Alors
+        Retourner(Faux);
+    FinSi
+    d := 2;
+    TantQue d * d <= n Faire
+        Si n Mod d = 0 Alors
+            Retourner(Faux);
+        FinSi
+        d := d + 1;
+    FinTantQue
+    Retourner(Vrai);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPremier;
+Var
+    n : Entier;
+Debut
+    Lire(n);
+    Si EstPremier(n) Alors
+        Ecrire("Vrai");
+    Sinon
+        Ecrire("Faux");
+    FinSi
+Fin.

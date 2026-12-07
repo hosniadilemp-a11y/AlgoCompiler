@@ -139,6 +139,118 @@
         .callout-list li {
             margin-bottom: 8px;
         }
+
+        .cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 18px 0 8px;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.94;
+        }
+
+        .cta-btn.primary-cyan {
+            background: linear-gradient(90deg, #0ea5e9, #6366f1);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+        }
+
+        .install-step-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .install-step-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .install-step-card h4 {
+            margin: 0 0 8px;
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .install-step-card p, .install-step-card ol {
+            margin: 0 0 10px;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .install-step-card ol {
+            padding-left: 18px;
+        }
+
+        .install-code-wrap {
+            position: relative;
+            margin-top: 8px;
+        }
+
+        .install-code {
+            margin: 0;
+            padding: 10px 42px 10px 12px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        body.light-theme .install-step-card,
+        body.light-theme .feature-card {
+            background: rgba(15, 23, 42, 0.03);
+        }
+
+        body.light-theme .cta-btn:not(.primary-cyan) {
+            background: rgba(15, 23, 42, 0.05);
+        }
+
+        .copy-cmd-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .copy-cmd-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
     </style>
 </head>
 
@@ -153,6 +265,97 @@
             <h1 style="font-size: 2.5rem; margin-bottom: 10px;">AlgoCompiler Évolue !</h1>
             <p style="font-size: 1.2rem; color: var(--text-secondary);">Une nouvelle infrastructure pour une plateforme
                 ultra-rapide.</p>
+        </div>
+
+        <div id="vscode-extension" class="edu-box" style="border-left-color: #0ea5e9; background: rgba(14, 165, 233, 0.10); margin-top: 0; margin-bottom: 28px;">
+            <div class="feature-chip" style="color: #38bdf8; background: rgba(14, 165, 233, 0.14); border-color: rgba(56, 189, 248, 0.3);">
+                <i class="fas fa-puzzle-piece"></i> Nouvelle Extension Officielle — v1.1.0
+            </div>
+            <h2 style="margin-top: 0; color: #38bdf8;">
+                <i class="fas fa-laptop-code"></i> Extension AlgoCompiler pour VS Code (et Cursor / Antigravity / VSCodium)
+            </h2>
+            <p style="line-height: 1.7;">
+                Codez vos fichiers <code>.algo</code> directement en local sur votre ordinateur ou sur les PC de TP — <strong>sans connexion Internet</strong> et avec <strong>Python 3 uniquement (zéro <code>pip install</code>)</strong> !
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4><i class="fas fa-highlighter"></i> Coloration, IntelliSense &amp; Snippets</h4>
+                    <p>Autocomplétion des mots-clés, types, champs d'<code>Enregistrement</code> (<code>.</code> et <code>-&gt;</code>), documentation au survol et snippet <code>arenabot</code> pour Territory Arena.</p>
+                </div>
+                <div class="feature-card">
+                    <h4><i class="fas fa-play-circle"></i> Exécution 1-clic &amp; Diagnostics</h4>
+                    <p>Lancez votre algorithme via <code>▶ Run Algo</code> (<code>Ctrl+Alt+R</code>) avec support complet de <code>Lire()</code>/<code>Ecrire()</code>, soulignement des erreurs en direct et aperçu du code Python généré.</p>
+                </div>
+                <div class="feature-card">
+                    <h4><i class="fas fa-memory"></i> Inspecteur de Variables &amp; Mémoire</h4>
+                    <p>Icône AlgoCompiler dans la barre latérale gauche affichant <strong>Variable | Valeur | Adresse | Type | Taille</strong>, blocs dynamiques du tas (<code>Allouer</code>/<code>Liberer</code>) et relecture étape par étape (<code>◀</code> / <code>▶</code>).</p>
+                </div>
+            </div>
+
+            <div class="cta-row">
+                <a href="/download/vscode-extension" class="cta-btn primary-cyan" download="algocompiler-1.1.0.vsix">
+                    <i class="fas fa-download"></i> Télécharger algocompiler-1.1.0.vsix (Direct)
+                </a>
+                <a href="https://marketplace.visualstudio.com/items?itemName=algocompiler.algocompiler" target="_blank" rel="noopener noreferrer" class="cta-btn">
+                    <i class="fas fa-store"></i> VS Code Marketplace
+                </a>
+                <a href="https://github.com/hosniadilemp-a11y/vscode-algocompiler/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer" class="cta-btn">
+                    <i class="fas fa-tag"></i> GitHub Release v1.1.0
+                </a>
+                <a href="https://github.com/hosniadilemp-a11y/vscode-algocompiler" target="_blank" rel="noopener noreferrer" class="cta-btn">
+                    <i class="fab fa-github"></i> Dépôt GitHub
+                </a>
+            </div>
+
+            <h3 style="margin: 22px 0 6px; font-size: 1.1rem; color: var(--text-primary);">
+                <i class="fas fa-wrench"></i> Comment installer l'extension (4 méthodes)
+            </h3>
+            <div class="install-step-grid">
+                <div class="install-step-card">
+                    <h4><i class="fas fa-bolt" style="color: #38bdf8;"></i> Méthode 1 — VS Code Marketplace (1 clic)</h4>
+                    <ol>
+                        <li>Ouvrez <strong>Visual Studio Code</strong> et allez dans <strong>Extensions</strong> (<code>Ctrl+Shift+X</code>).</li>
+                        <li>Recherchez <code>algocompiler.algocompiler</code> (ou <strong>AlgoCompiler</strong>) et cliquez sur <strong>Install</strong>.</li>
+                    </ol>
+                    <div class="install-code-wrap">
+                        <pre class="install-code">code --install-extension algocompiler.algocompiler</pre>
+                        <button type="button" class="copy-cmd-btn" onclick="copyInstallCmd(this)">Copier</button>
+                    </div>
+                </div>
+
+                <div class="install-step-card">
+                    <h4><i class="fas fa-file-archive" style="color: #2ea44e;"></i> Méthode 2 — Installation manuelle (.vsix via l'interface)</h4>
+                    <p><em>Idéal pour Cursor, Antigravity, VSCodium ou les PC de salle de TP sans Internet :</em></p>
+                    <ol>
+                        <li>Téléchargez <code>algocompiler-1.1.0.vsix</code> via le bouton <strong>Télécharger</strong> ci-dessus ou depuis <a href="https://github.com/hosniadilemp-a11y/vscode-algocompiler/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</li>
+                        <li>Ouvrez le panneau <strong>Extensions</strong> (<code>Ctrl+Shift+X</code>) → menu <strong><code>⋯</code></strong> (en haut à droite) → <strong>Install from VSIX...</strong></li>
+                        <li>Sélectionnez le fichier <code>algocompiler-1.1.0.vsix</code> téléchargé.</li>
+                    </ol>
+                </div>
+
+                <div class="install-step-card">
+                    <h4><i class="fas fa-terminal" style="color: #f5b301;"></i> Méthode 3 — Ligne de commande (Windows / Linux / macOS)</h4>
+                    <p>Après avoir téléchargé <code>algocompiler-1.1.0.vsix</code>, exécutez dans votre terminal (remplacez <code>code</code> par <code>cursor</code>, <code>codium</code> ou <code>agy</code> selon votre éditeur) :</p>
+                    <div class="install-code-wrap">
+                        <pre class="install-code">code --install-extension algocompiler-1.1.0.vsix</pre>
+                        <button type="button" class="copy-cmd-btn" onclick="copyInstallCmd(this)">Copier</button>
+                    </div>
+                </div>
+
+                <div class="install-step-card">
+                    <h4><i class="fab fa-github" style="color: #a855f7;"></i> Méthode 4 — Compiler &amp; empaqueter depuis GitHub</h4>
+                    <p>Pour installer directement depuis le code source (nécessite Git et Node.js 18+) :</p>
+                    <div class="install-code-wrap">
+                        <pre class="install-code">git clone https://github.com/hosniadilemp-a11y/vscode-algocompiler.git
+cd vscode-algocompiler
+npm install &amp;&amp; npm run compile
+npx @vscode/vsce package
+code --install-extension algocompiler-1.1.0.vsix</pre>
+                        <button type="button" class="copy-cmd-btn" onclick="copyInstallCmd(this)">Copier</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="edu-box" style="border-left-color: #f5b301; background: rgba(245, 179, 1, 0.10); margin-top: 0;">
@@ -302,6 +505,20 @@
         </div>
     </div>
     <script src="{{ url_for('static', filename='theme.js') }}?v=2"></script>
+    <script>
+        function copyInstallCmd(btn) {
+            const pre = btn && btn.parentElement ? btn.parentElement.querySelector('pre') : null;
+            if (!pre) return;
+            const text = pre.textContent.trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const prev = btn.textContent;
+                    btn.textContent = 'Copié !';
+                    setTimeout(() => { btn.textContent = prev; }, 1500);
+                });
+            }
+        }
+    </script>
 </body>
 
 </html>

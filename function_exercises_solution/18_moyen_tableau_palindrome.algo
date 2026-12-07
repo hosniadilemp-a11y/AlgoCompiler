@@ -1,0 +1,29 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction EstPalindrome(T[100] : Entier, n : Entier) : Booleen
+Var
+    i : Entier;
+Debut
+    Pour i := 0 a (n Div 2) - 1 Faire
+        Si T[i] <> T[n - 1 - i] Alors
+            Retourner(Faux);
+        FinSi
+    FinPour
+    Retourner(Vrai);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPalindrome;
+Var
+    T[100] : Entier;
+    n, i : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Si EstPalindrome(T, n) Alors
+        Ecrire("Vrai");
+    Sinon
+        Ecrire("Faux");
+    FinSi
+Fin.

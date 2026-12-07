@@ -1,0 +1,21 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure OrdonnerDeux(a : ^Entier, b : ^Entier)
+Var
+    tmp : Entier;
+Debut
+    Si a^ > b^ Alors
+        tmp := a^;
+        a^ := b^;
+        b^ := tmp;
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestOrdonnerDeux;
+Var
+    x, y : Entier;
+Debut
+    Lire(x, y);
+    OrdonnerDeux(&x, &y);
+    Ecrire(x, y);
+Fin.

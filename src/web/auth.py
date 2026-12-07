@@ -98,24 +98,9 @@ def migrate_security_answers_to_hashes():
     return updated
 
 def validate_password_strength(password):
-    """
-    Validates that the password:
-    - Is at least 8 characters long
-    - Contains at least one uppercase letter
-    - Contains at least one lowercase letter
-    - Contains at least one digit
-    - Contains at least one special character
-    """
-    if len(password) < 8:
-        return False, "Le mot de passe doit contenir au moins 8 caractères."
-    if not re.search(r"[a-z]", password):
-        return False, "Le mot de passe doit contenir au moins une lettre minuscule."
-    if not re.search(r"[A-Z]", password):
-        return False, "Le mot de passe doit contenir au moins une lettre majuscule."
-    if not re.search(r"\d", password):
-        return False, "Le mot de passe doit contenir au moins un chiffre."
-    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
-        return False, "Le mot de passe doit contenir au moins un caractère spécial."
+    """Validate minimum password length (6+ characters for fast student onboarding)."""
+    if not password or len(password) < 6:
+        return False, "Le mot de passe doit contenir au moins 6 caractères."
     return True, ""
 
 def generate_math_captcha():
@@ -232,122 +217,106 @@ CS_PIONEER_NAMES = [
     "Lexer", "Parser", "Compiler", "Lambda", "Token", "Syntax", "Kernel", "Daemon"
 ]
 
+def _generate_unique_pseudo(taken_names_lower=None):
+    """Generate a unique <Pioneer>#<4-digits> pseudo."""
+    for attempt in range(40):
+        digits = f"{random.randint(1000, 9999)}" if attempt < 30 else f"{random.randint(10000, 99999)}"
+        candidate = f"{random.choice(CS_PIONEER_NAMES)}#{digits}"
+        if taken_names_lower is not None:
+            if candidate.lower() not in taken_names_lower:
+                return candidate
+        elif not User.query.filter(func.lower(User.name) == candidate.lower()).first():
+            return candidate
+    return f"{random.choice(CS_PIONEER_NAMES)}#{random.randint(100000, 999999)}"
+
+
 @auth_bp.route('/signup', methods=['GET', 'POST'])
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def signup():
     if current_user.is_authenticated:
         return redirect(url_for('index'))
-        
+
     from web.models import get_current_academic_year
     current_acad_year = get_current_academic_year()
     academic_year_display = f"{current_acad_year - 1}–{current_acad_year}"
+    initial_pseudo = f"{random.choice(CS_PIONEER_NAMES)}#{random.randint(1000, 9999)}"
+
+    def _render_signup(form_email='', form_pseudo=None):
+        return render_template(
+            'auth/signup.html',
+            cs_names=CS_PIONEER_NAMES,
+            initial_pseudo=initial_pseudo,
+            academic_year=str(current_acad_year),
+            academic_year_display=academic_year_display,
+            form_email=form_email,
+            form_pseudo=initial_pseudo if form_pseudo is None else form_pseudo,
+        )
 
     if request.method == 'POST':
-        email = request.form.get('email')
-        digit_code = (request.form.get('digit_code') or '').strip()
-        cs_pioneer = (request.form.get('cs_pioneer') or '').strip()
-        submitted_name = (request.form.get('name') or '').strip()
-        security_question = request.form.get('security_question')
-        security_answer = request.form.get('security_answer')
-        date_of_birth_str = request.form.get('date_of_birth')
-        password = request.form.get('password')
-        captcha_input = request.form.get('captcha')
-        
-        # Verify Captcha
-        if not captcha_input or captcha_input.strip() != session.get('captcha_answer'):
-            flash('Réponse de sécurité (Captcha) incorrecte.', 'danger')
-            return redirect(url_for('auth.signup'))
-        
-        # Validation
+        # Invisible anti-bot honeypot
+        if (request.form.get('website') or '').strip():
+            flash("Inscription refusée.", 'danger')
+            return _render_signup()
+
+        email = (request.form.get('email') or '').strip()
+        password = request.form.get('password') or ''
+        raw_pseudo = (request.form.get('name') or '').strip()
+
+        if not email or '@' not in email or '.' not in email.split('@', 1)[-1]:
+            flash('Veuillez saisir une adresse e-mail valide.', 'danger')
+            return _render_signup(form_email=email, form_pseudo=raw_pseudo or initial_pseudo)
+
         is_strong, msg = validate_password_strength(password)
         if not is_strong:
             flash(msg, 'danger')
-            return redirect(url_for('auth.signup'))
-            
-        # Check existing email (case-insensitive)
-        user_by_email = User.query.filter(func.lower(User.email) == email.lower()).first()
-        if user_by_email:
-            if _is_user_locked_out(user_by_email):
-                flash('Ce compte est temporairement bloqué. Réessayez plus tard.', 'danger')
-                return redirect(url_for('auth.signup'))
-            flash('Un compte avec cet e-mail existe déjà.', 'danger')
-            return redirect(url_for('auth.signup'))
-            
-        # Format Pseudo according to Option C: <Name>#<4-digits>
-        if digit_code and cs_pioneer:
-            if not re.match(r'^\d{4}$', digit_code):
-                flash('Le code à 4 chiffres doit comporter exactement 4 chiffres numériques (ex: 4821).', 'danger')
-                return redirect(url_for('auth.signup'))
-            name = f"{cs_pioneer}#{digit_code}"
-        elif submitted_name and '#' in submitted_name:
-            parts = submitted_name.split('#', 1)
-            pioneer_part = parts[0].strip()
-            digit_part = parts[1].strip()
-            if len(digit_part) == 4 and digit_part.isdigit():
-                name = f"{pioneer_part}#{digit_part}"
-            else:
-                flash('Le format du pseudo doit être Nom#4Chiffres (ex: Turing#4821).', 'danger')
-                return redirect(url_for('auth.signup'))
-        elif digit_code:
-            if not re.match(r'^\d{4}$', digit_code):
-                flash('Le code à 4 chiffres doit comporter exactement 4 chiffres numériques (ex: 4821).', 'danger')
-                return redirect(url_for('auth.signup'))
-            name = f"{random.choice(CS_PIONEER_NAMES)}#{digit_code}"
-        elif submitted_name:
-            name = submitted_name
-        else:
-            flash('Veuillez renseigner votre code à 4 chiffres pour générer votre pseudo.', 'danger')
-            return redirect(url_for('auth.signup'))
-            
-        # Check existing name (case-insensitive)
-        user_by_name = User.query.filter(func.lower(User.name) == name.strip().lower()).first()
-        if user_by_name:
-            flash(f'Le pseudo "{name}" est déjà attribué. Veuillez choisir un autre code à 4 chiffres ou un autre pionnier.', 'danger')
-            return redirect(url_for('auth.signup'))
-            
-        # Parse date
-        date_of_birth = None
-        if date_of_birth_str:
-            try:
-                date_of_birth = datetime.strptime(date_of_birth_str, '%Y-%m-%d').date()
-            except ValueError:
-                pass
-                
-        # Academic study year determined automatically by calendar rule
-        study_year = str(current_acad_year)
+            return _render_signup(form_email=email, form_pseudo=raw_pseudo or initial_pseudo)
 
-        # Create user
+        if raw_pseudo:
+            if not (3 <= len(raw_pseudo) <= 40):
+                flash('Le pseudo doit contenir entre 3 et 40 caractères.', 'danger')
+                return _render_signup(form_email=email, form_pseudo=raw_pseudo)
+            name = raw_pseudo
+        else:
+            name = _generate_unique_pseudo()
+
+        # Single combined uniqueness check (email + pseudo in one DB round-trip)
+        existing = User.query.filter(
+            db.or_(
+                func.lower(User.email) == email.lower(),
+                func.lower(User.name) == name.lower(),
+            )
+        ).all()
+
+        for existing_user in existing:
+            if existing_user.email and existing_user.email.lower() == email.lower():
+                if _is_user_locked_out(existing_user):
+                    flash('Ce compte est temporairement bloqué. Réessayez plus tard.', 'danger')
+                else:
+                    flash('Un compte avec cet e-mail existe déjà. Connectez-vous ci-dessous.', 'danger')
+                return _render_signup(form_email=email, form_pseudo=name)
+            if existing_user.name and existing_user.name.lower() == name.lower():
+                flash(f'Le pseudo "{name}" est déjà utilisé. Cliquez sur 🎲 ou choisissez-en un autre.', 'danger')
+                return _render_signup(form_email=email, form_pseudo=name)
+
         hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
         new_user = User(
-            email=email, 
+            email=email,
             name=name,
-            security_question=security_question,
-            security_answer=hash_security_answer(security_answer),
-            date_of_birth=date_of_birth, 
-            study_year=study_year, 
-            password_hash=hashed_password
+            study_year=str(current_acad_year),
+            password_hash=hashed_password,
+            email_verified=True,
         )
         db.session.add(new_user)
         db.session.commit()
-        
-        # EMAIL VERIFICATION FROZEN: auto-verify account immediately
-        new_user.email_verified = True
-        db.session.commit()
 
-        session.pop('captcha_answer', None)
-        flash('Inscription réussie ! Vous pouvez maintenant vous connecter.', 'success')
-        return redirect(url_for('auth.login'))
-    
-    captcha_text = generate_math_captcha()
-    initial_cs_name = random.choice(CS_PIONEER_NAMES)
-    return render_template(
-        'auth/signup.html', 
-        captcha_text=captcha_text,
-        cs_names=CS_PIONEER_NAMES,
-        initial_cs_name=initial_cs_name,
-        academic_year=str(current_acad_year),
-        academic_year_display=academic_year_display
-    )
+        login_user(new_user, remember=True)
+        flash(f'Bienvenue {new_user.name} ! Votre compte est prêt.', 'success')
+        next_page = request.args.get('next') or request.form.get('next')
+        if next_page and is_safe_redirect_target(next_page):
+            return redirect(next_page)
+        return redirect(url_for('index'))
+
+    return _render_signup()
 
 @auth_bp.route('/verify', methods=['GET', 'POST'])
 def verify():
@@ -576,26 +545,27 @@ def complete_profile():
         return jsonify({'success': True})
         
     data = request.get_json(silent=True) or request.form
-    password = data.get('password')
-    security_question = data.get('security_question')
-    security_answer = data.get('security_answer')
-    
-    if not password or not security_question or not security_answer:
+    password = data.get('password') or ''
+    security_question = (data.get('security_question') or '').strip()
+    security_answer = (data.get('security_answer') or '').strip()
+
+    if not password:
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return jsonify({'success': False, 'message': 'Tous les champs sont obligatoires.'}), 400
-        flash('Tous les champs sont obligatoires.', 'danger')
+            return jsonify({'success': False, 'message': 'Le mot de passe est obligatoire.'}), 400
+        flash('Le mot de passe est obligatoire.', 'danger')
         return redirect(url_for('index'))
-        
+
     is_strong, msg = validate_password_strength(password)
     if not is_strong:
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({'success': False, 'message': msg}), 400
         flash(msg, 'danger')
         return redirect(url_for('index'))
-        
+
     current_user.password_hash = generate_password_hash(password, method='pbkdf2:sha256')
-    current_user.security_question = security_question
-    current_user.security_answer = hash_security_answer(security_answer)
+    if security_question and security_question != 'N/A' and security_answer and security_answer != 'N/A':
+        current_user.security_question = security_question
+        current_user.security_answer = hash_security_answer(security_answer)
     current_user.force_password_change = False
     db.session.commit()
     

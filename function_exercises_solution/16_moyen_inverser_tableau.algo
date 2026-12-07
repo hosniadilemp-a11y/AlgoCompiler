@@ -1,0 +1,28 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure InverserTableau(T[100] : Entier, n : Entier)
+Var
+    i, tmp : Entier;
+Debut
+    Pour i := 0 a (n Div 2) - 1 Faire
+        tmp := T[i];
+        T[i] := T[n - 1 - i];
+        T[n - 1 - i] := tmp;
+    FinPour
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestInverser;
+Var
+    T[100] : Entier;
+    n, i : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    InverserTableau(T, n);
+    Pour i := 0 a n - 1 Faire
+        Ecrire(T[i]);
+        Si i < n - 1 Alors Ecrire(" "); FinSi
+    FinPour
+Fin.

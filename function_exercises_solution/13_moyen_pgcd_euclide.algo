@@ -1,0 +1,18 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction PGCD(a : Entier, b : Entier) : Entier
+Debut
+    Si b = 0 Alors
+        Retourner(Abs(a));
+    Sinon
+        Retourner(PGCD(b, a Mod b));
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPGCD;
+Var
+    a, b : Entier;
+Debut
+    Lire(a, b);
+    Ecrire(PGCD(a, b));
+Fin.

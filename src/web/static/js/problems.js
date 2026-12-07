@@ -71,6 +71,103 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function escapeHtml(text) {
+        return String(text || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function buildLatexSafeSnippet(description, maxLen = 175) {
+        if (!description) return '';
+        const rawLines = String(description).split(/\r?\n/);
+        // Skip leading headings and empty lines so card shows the real statement
+        let idx = 0;
+        while (idx < rawLines.length) {
+            const line = rawLines[idx].trim();
+            if (!line || /^#{1,6}\s+/.test(line)) {
+                idx++;
+                continue;
+            }
+            break;
+        }
+        let body = rawLines.slice(idx).join(' ');
+        // Strip fenced code markers and normalize display math $$...$$ -> $...$ for single-line preview
+        body = body.replace(/```[\s\S]*?```/g, ' ');
+        body = body.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => `$${expr.trim()}$`);
+        body = body.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => `\\(${expr.trim()}\\)`);
+        body = body.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+
+        // Tokenize math spans so markdown symbols outside math are stripped and math delimiters are never split
+        const mathRegex = /(\$[^\n$]+?\$|\\\([\s\S]+?\\\))/g;
+        const segments = [];
+        let lastIdx = 0;
+        let match;
+        while ((match = mathRegex.exec(body)) !== null) {
+            if (match.index > lastIdx) {
+                const plain = body.slice(lastIdx, match.index).replace(/[#*`_]/g, '');
+                if (plain) segments.push({ isMath: false, text: plain });
+            }
+            segments.push({ isMath: true, text: match[0] });
+            lastIdx = mathRegex.lastIndex;
+        }
+        if (lastIdx < body.length) {
+            const plain = body.slice(lastIdx).replace(/[#*`_]/g, '');
+            if (plain) segments.push({ isMath: false, text: plain });
+        }
+
+        let out = '';
+        let truncated = false;
+        for (const seg of segments) {
+            if (out.length >= maxLen) {
+                truncated = true;
+                break;
+            }
+            if (seg.isMath) {
+                if (out.length + seg.text.length <= maxLen + 40) {
+                    out += seg.text;
+                } else {
+                    truncated = true;
+                    break;
+                }
+            } else {
+                const remaining = maxLen - out.length;
+                if (seg.text.length <= remaining) {
+                    out += seg.text;
+                } else {
+                    out += seg.text.slice(0, remaining).replace(/\s+\S*$/, '');
+                    truncated = true;
+                    break;
+                }
+            }
+        }
+        out = out.trim();
+        return escapeHtml(out) + (truncated ? '...' : '');
+    }
+
+    function renderProblemsLatex(container, attempts = 0) {
+        if (!container) return;
+        if (window.renderMathInElement) {
+            try {
+                window.renderMathInElement(container, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            } catch (e) {
+                console.warn('KaTeX problems render warning:', e);
+            }
+        } else if (attempts < 12) {
+            setTimeout(() => renderProblemsLatex(container, attempts + 1), 100);
+        }
+    }
+
     function renderProblems(problems) {
         if (!problems || problems.length === 0) {
             problemsList.innerHTML = '<div class="no-results" style="text-align:center; padding: 40px; color: #888;">' +
@@ -83,15 +180,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         problemsList.innerHTML = problems.map(p => {
             const isSolved = (p.solved !== null && p.solved !== undefined) ? p.solved : solved.has(p.id);
+            const snippetHtml = buildLatexSafeSnippet(p.description, 175);
 
             return `
             <div class="problem-card ${isSolved ? 'solved' : ''}">
                 <div class="problem-info">
-                    <h3>${p.title}</h3>
-                    <p class="problem-snippet">${p.description ? p.description.replace(/<[^>]*>?/gm, '').replace(/[#*`]/g, '').trim().substring(0, 150) + '...' : ''}</p>
+                    <h3>${escapeHtml(p.title)}</h3>
+                    <p class="problem-snippet">${snippetHtml}</p>
                     <div class="problem-meta">
-                        <span class="topic-tag"><i class="fas fa-tag"></i> ${p.topic}</span>
-                        <span class="difficulty-badge difficulty-${p.difficulty}">${translateDifficulty(p.difficulty)}</span>
+                        <span class="topic-tag"><i class="fas fa-tag"></i> ${escapeHtml(p.topic)}</span>
+                        <span class="difficulty-badge difficulty-${escapeHtml(p.difficulty)}">${translateDifficulty(p.difficulty)}</span>
                         <span class="solver-count" title="Utilisateurs ayant tenté"><i class="fas fa-user-clock"></i> ${p.attempted_users || 0}</span>
                         <span class="solver-count" title="Taux de réussite"><i class="fas fa-percentage"></i> ${(p.success_rate ?? 0)}%</span>
                         ${isSolved ? '<span class="done-badge"><i class="fas fa-check-circle"></i> Terminé</span>' : ''}
@@ -104,6 +202,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         }).join('');
+
+        renderProblemsLatex(problemsList);
     }
 
     function translateDifficulty(diff) {

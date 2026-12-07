@@ -1,0 +1,18 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction Distance(a : Entier, b : Entier) : Entier
+Debut
+    Si a >= b Alors
+        Retourner(a - b);
+    Sinon
+        Retourner(b - a);
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestDistance;
+Var
+    a, b : Entier;
+Debut
+    Lire(a, b);
+    Ecrire(Distance(a, b));
+Fin.

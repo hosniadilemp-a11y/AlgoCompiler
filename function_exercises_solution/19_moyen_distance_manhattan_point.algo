@@ -1,0 +1,20 @@
+Type Point = Enregistrement
+Debut
+    x : Entier;
+    y : Entier;
+Fin;
+
+// === DEBUT ZONE EDITABLE ===
+Fonction DistanceManhattan(A : Point, B : Point) : Entier
+Debut
+    Retourner(Abs(A.x - B.x) + Abs(A.y - B.y));
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestManhattan;
+Var
+    P, Q : Point;
+Debut
+    Lire(P.x, P.y, Q.x, Q.y);
+    Ecrire(DistanceManhattan(P, Q));
+Fin.

@@ -1,0 +1,22 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction EstPairMultiple(n : Entier, k : Entier) : Booleen
+Debut
+    Si (n Mod 2 = 0) Et (n Mod k = 0) Alors
+        Retourner(Vrai);
+    Sinon
+        Retourner(Faux);
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPairMultiple;
+Var
+    n, k : Entier;
+Debut
+    Lire(n, k);
+    Si EstPairMultiple(n, k) Alors
+        Ecrire("Vrai");
+    Sinon
+        Ecrire("Faux");
+    FinSi
+Fin.

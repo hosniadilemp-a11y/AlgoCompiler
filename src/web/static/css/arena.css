@@ -472,6 +472,11 @@ body.arena-page {
     border-radius: 9px;
     border: 1px solid var(--arena-border);
     background: var(--arena-input-bg);
+    transition: border-color 0.15s ease;
+}
+
+.score-row.is-leader {
+    border-color: var(--arena-accent);
 }
 
 .score-row-top {
@@ -480,6 +485,17 @@ body.arena-page {
     font-size: 0.84rem;
     font-weight: 600;
     margin-bottom: 5px;
+    gap: 8px;
+}
+
+.score-rank {
+    display: inline-block;
+    min-width: 22px;
+    margin-right: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    opacity: 0.75;
 }
 
 .score-bar-track {

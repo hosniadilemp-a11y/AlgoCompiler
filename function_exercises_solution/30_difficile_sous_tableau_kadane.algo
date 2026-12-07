@@ -1,0 +1,32 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction SommeMaxSousTableau(T[100] : Entier, n : Entier) : Entier
+Var
+    i, courant, meilleur : Entier;
+Debut
+    courant := T[0];
+    meilleur := T[0];
+    Pour i := 1 a n - 1 Faire
+        Si courant + T[i] > T[i] Alors
+            courant := courant + T[i];
+        Sinon
+            courant := T[i];
+        FinSi
+        Si courant > meilleur Alors
+            meilleur := courant;
+        FinSi
+    FinPour
+    Retourner(meilleur);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestKadane;
+Var
+    T[100] : Entier;
+    n, i : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Ecrire(SommeMaxSousTableau(T, n));
+Fin.

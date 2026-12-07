@@ -1,0 +1,30 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure MinMaxTableau(T[100] : Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
+Var
+    i : Entier;
+Debut
+    vmin^ := T[0];
+    vmax^ := T[0];
+    Pour i := 1 a n - 1 Faire
+        Si T[i] < vmin^ Alors
+            vmin^ := T[i];
+        FinSi
+        Si T[i] > vmax^ Alors
+            vmax^ := T[i];
+        FinSi
+    FinPour
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestMinMax;
+Var
+    T[100] : Entier;
+    n, i, mn, mx : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    MinMaxTableau(T, n, &mn, &mx);
+    Ecrire(mn, mx);
+Fin.

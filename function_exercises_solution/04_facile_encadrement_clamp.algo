@@ -1,0 +1,20 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction Encadrer(x : Entier, borneMin : Entier, borneMax : Entier) : Entier
+Debut
+    Si x < borneMin Alors
+        Retourner(borneMin);
+    FinSi
+    Si x > borneMax Alors
+        Retourner(borneMax);
+    FinSi
+    Retourner(x);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestEncadrer;
+Var
+    x, a, b : Entier;
+Debut
+    Lire(x, a, b);
+    Ecrire(Encadrer(x, a, b));
+Fin.

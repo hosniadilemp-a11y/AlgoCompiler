@@ -1,0 +1,44 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction IndiceMin(T[100] : Entier, indiceDebut : Entier, n : Entier) : Entier
+Var
+    i, idxMin : Entier;
+Debut
+    idxMin := indiceDebut;
+    Pour i := indiceDebut + 1 a n - 1 Faire
+        Si T[i] < T[idxMin] Alors
+            idxMin := i;
+        FinSi
+    FinPour
+    Retourner(idxMin);
+Fin;
+
+Procedure TrierSelection(T[100] : Entier, n : Entier)
+Var
+    i, m, tmp : Entier;
+Debut
+    Pour i := 0 a n - 2 Faire
+        m := IndiceMin(T, i, n);
+        Si m <> i Alors
+            tmp := T[i];
+            T[i] := T[m];
+            T[m] := tmp;
+        FinSi
+    FinPour
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTriSelection;
+Var
+    T[100] : Entier;
+    n, i : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    TrierSelection(T, n);
+    Pour i := 0 a n - 1 Faire
+        Ecrire(T[i]);
+        Si i < n - 1 Alors Ecrire(" "); FinSi
+    FinPour
+Fin.

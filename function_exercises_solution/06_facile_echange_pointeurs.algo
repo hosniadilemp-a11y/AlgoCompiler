@@ -1,0 +1,19 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure Echanger(a : ^Entier, b : ^Entier)
+Var
+    tmp : Entier;
+Debut
+    tmp := a^;
+    a^ := b^;
+    b^ := tmp;
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestEchanger;
+Var
+    x, y : Entier;
+Debut
+    Lire(x, y);
+    Echanger(&x, &y);
+    Ecrire(x, y);
+Fin.

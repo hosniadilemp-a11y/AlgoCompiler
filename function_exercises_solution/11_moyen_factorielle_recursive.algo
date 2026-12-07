@@ -1,0 +1,18 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction Factorielle(n : Entier) : Entier
+Debut
+    Si n <= 1 Alors
+        Retourner(1);
+    Sinon
+        Retourner(n * Factorielle(n - 1));
+    FinSi
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestFactorielle;
+Var
+    n : Entier;
+Debut
+    Lire(n);
+    Ecrire(Factorielle(n));
+Fin.

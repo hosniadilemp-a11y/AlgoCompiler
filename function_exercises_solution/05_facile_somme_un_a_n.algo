@@ -1,0 +1,23 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction SommeJusqua(n : Entier) : Entier
+Var
+    i, s : Entier;
+Debut
+    Si n <= 0 Alors
+        Retourner(0);
+    FinSi
+    s := 0;
+    Pour i := 1 a n Faire
+        s := s + i;
+    FinPour
+    Retourner(s);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestSomme;
+Var
+    n : Entier;
+Debut
+    Lire(n);
+    Ecrire(SommeJusqua(n));
+Fin.

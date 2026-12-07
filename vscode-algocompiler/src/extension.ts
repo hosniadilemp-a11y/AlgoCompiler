@@ -1,7 +1,10 @@
 import * as cp from 'child_process';
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { AlgoCompletionProvider, AlgoHoverProvider } from './completion';
+import { AlgoVariablesViewProvider, VariablesMap } from './variablesView';
 
 interface CompilerError {
     line: number;
@@ -13,10 +16,27 @@ interface CompilerError {
 interface CheckResult {
     success: boolean;
     errors: CompilerError[];
+    variables?: VariablesMap;
+}
+
+interface TraceEvent {
+    type: 'start' | 'step' | 'done' | 'error';
+    file?: string;
+    index?: number;
+    variables?: VariablesMap;
+    waitingInput?: boolean;
+    message?: string;
 }
 
 let algoTerminal: vscode.Terminal | undefined;
 let diagnosticCollection: vscode.DiagnosticCollection;
+let variablesProvider: AlgoVariablesViewProvider | undefined;
+let lastActiveAlgoDocument: vscode.TextDocument | undefined;
+let tracePollTimer: NodeJS.Timeout | undefined;
+let activeTraceFilePath: string | undefined;
+let traceByteOffset = 0;
+let tracePartialBuf = Buffer.alloc(0);
+
 const debounceTimers = new Map<string, NodeJS.Timeout>();
 
 function getPythonCommand(): string {
@@ -37,6 +57,114 @@ function quoteShellArg(arg: string): string {
         return `"${arg.replace(/"/g, '\\"')}"`;
     }
     return `'${arg.replace(/'/g, `'\\''`)}'`;
+}
+
+function stopTraceWatcher(cleanupFile = true): void {
+    if (tracePollTimer) {
+        clearInterval(tracePollTimer);
+        tracePollTimer = undefined;
+    }
+    if (cleanupFile && activeTraceFilePath) {
+        try {
+            if (fs.existsSync(activeTraceFilePath)) {
+                fs.unlinkSync(activeTraceFilePath);
+            }
+        } catch {
+            // ignore temp file cleanup errors
+        }
+        activeTraceFilePath = undefined;
+    }
+    traceByteOffset = 0;
+    tracePartialBuf = Buffer.alloc(0);
+}
+
+function processTraceLine(line: string): boolean {
+    const trimmed = line.trim();
+    if (!trimmed || !variablesProvider) {
+        return false;
+    }
+    let evt: TraceEvent;
+    try {
+        evt = JSON.parse(trimmed) as TraceEvent;
+    } catch {
+        return false;
+    }
+
+    if (evt.type === 'step' && evt.variables) {
+        variablesProvider.pushTraceStep(evt.variables, Boolean(evt.waitingInput));
+        return false;
+    }
+    if (evt.type === 'done') {
+        variablesProvider.finishRun(evt.variables || {});
+        return true;
+    }
+    if (evt.type === 'error') {
+        variablesProvider.failRun(evt.message || 'Erreur lors de l’exécution.', evt.variables);
+        return true;
+    }
+    return false;
+}
+
+function pollTraceFile(): void {
+    if (!activeTraceFilePath) {
+        return;
+    }
+    let fd: number | undefined;
+    try {
+        if (!fs.existsSync(activeTraceFilePath)) {
+            return;
+        }
+        const stat = fs.statSync(activeTraceFilePath);
+        if (stat.size <= traceByteOffset) {
+            return;
+        }
+        const toRead = stat.size - traceByteOffset;
+        const chunk = Buffer.allocUnsafe(toRead);
+        fd = fs.openSync(activeTraceFilePath, 'r');
+        const bytesRead = fs.readSync(fd, chunk, 0, toRead, traceByteOffset);
+        fs.closeSync(fd);
+        fd = undefined;
+
+        if (bytesRead <= 0) {
+            return;
+        }
+        traceByteOffset += bytesRead;
+
+        const combined = Buffer.concat([tracePartialBuf, chunk.subarray(0, bytesRead)]);
+        let lineStart = 0;
+        let finished = false;
+
+        for (let i = 0; i < combined.length; i++) {
+            if (combined[i] === 0x0a) {
+                const lineStr = combined.subarray(lineStart, i).toString('utf8');
+                if (processTraceLine(lineStr)) {
+                    finished = true;
+                }
+                lineStart = i + 1;
+            }
+        }
+
+        tracePartialBuf = combined.subarray(lineStart);
+        if (finished) {
+            stopTraceWatcher(true);
+        }
+    } catch {
+        if (fd !== undefined) {
+            try {
+                fs.closeSync(fd);
+            } catch {
+                // ignore
+            }
+        }
+    }
+}
+
+function startTraceWatcher(traceFilePath: string): void {
+    stopTraceWatcher(true);
+    activeTraceFilePath = traceFilePath;
+    traceByteOffset = 0;
+    tracePartialBuf = Buffer.alloc(0);
+    tracePollTimer = setInterval(pollTraceFile, 120);
 }
 
 function runCompilerCheck(
@@ -136,7 +264,8 @@ function runCompilerCheck(
 
 async function checkDocument(
     context: vscode.ExtensionContext,
-    document: vscode.TextDocument
+    document: vscode.TextDocument,
+    forceInspectorReset = false
 ): Promise<CheckResult | undefined> {
     if (document.languageId !== 'algo') {
         return undefined;
@@ -162,6 +291,21 @@ async function checkDocument(
     }
 
     diagnosticCollection.set(document.uri, diagnostics);
+
+    const activeDoc = vscode.window.activeTextEditor?.document;
+    if (
+        variablesProvider &&
+        (activeDoc === document || (!activeDoc && lastActiveAlgoDocument === document))
+    ) {
+        const displayName = path.basename(document.fileName || 'programme.algo');
+        variablesProvider.setStaticVariables(
+            displayName,
+            result.variables || {},
+            diagnostics.length > 0,
+            forceInspectorReset
+        );
+    }
+
     return result;
 }
 
@@ -177,31 +321,55 @@ function scheduleCheck(context: vscode.ExtensionContext, document: vscode.TextDo
     }
     const handle = setTimeout(() => {
         debounceTimers.delete(key);
-        void checkDocument(context, document);
+        void checkDocument(context, document, true);
     }, 450);
     debounceTimers.set(key, handle);
 }
 
+function getTargetAlgoEditor(): vscode.TextEditor | undefined {
+    const active = vscode.window.activeTextEditor;
+    if (active && active.document.languageId === 'algo') {
+        return active;
+    }
+    if (lastActiveAlgoDocument && !lastActiveAlgoDocument.isClosed) {
+        return vscode.window.visibleTextEditors.find(
+            (ed) => ed.document.uri.toString() === lastActiveAlgoDocument?.uri.toString()
+        );
+    }
+    return undefined;
+}
+
 async function runCurrentAlgo(context: vscode.ExtensionContext): Promise<void> {
-    const editor = vscode.window.activeTextEditor;
-    if (!editor || editor.document.languageId !== 'algo') {
+    const editor = getTargetAlgoEditor();
+    const doc = editor?.document || (lastActiveAlgoDocument && !lastActiveAlgoDocument.isClosed ? lastActiveAlgoDocument : undefined);
+    if (!doc || doc.languageId !== 'algo') {
         vscode.window.showWarningMessage('Ouvrez un fichier .algo pour l’exécuter avec AlgoCompiler.');
         return;
     }
 
-    if (editor.document.isUntitled) {
+    if (doc.isUntitled) {
         vscode.window.showWarningMessage('Enregistrez d’abord votre fichier (.algo) avant de l’exécuter.');
         await vscode.commands.executeCommand('workbench.action.files.save');
-        if (editor.document.isUntitled) {
+        if (doc.isUntitled) {
             return;
         }
-    } else if (editor.document.isDirty) {
-        await editor.document.save();
+    } else if (doc.isDirty) {
+        await doc.save();
     }
 
     const pythonCmd = getPythonCommand();
     const cliPath = getCompilerCliPath(context);
-    const filePath = editor.document.fileName;
+    const filePath = doc.fileName;
+    const fileName = path.basename(filePath);
+    const traceFile = path.join(
+        os.tmpdir(),
+        `algocompiler-trace-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jsonl`
+    );
+
+    if (variablesProvider) {
+        variablesProvider.startRun(fileName);
+    }
+    startTraceWatcher(traceFile);
 
     if (!algoTerminal || algoTerminal.exitStatus !== undefined) {
         algoTerminal = vscode.window.createTerminal({
@@ -213,8 +381,8 @@ async function runCurrentAlgo(context: vscode.ExtensionContext): Promise<void> {
     algoTerminal.show(true);
     const cmd =
         process.platform === 'win32'
-            ? `& ${quoteShellArg(pythonCmd)} ${quoteShellArg(cliPath)} --run ${quoteShellArg(filePath)}`
-            : `${quoteShellArg(pythonCmd)} ${quoteShellArg(cliPath)} --run ${quoteShellArg(filePath)}`;
+            ? `& ${quoteShellArg(pythonCmd)} ${quoteShellArg(cliPath)} --run ${quoteShellArg(filePath)} --trace-out ${quoteShellArg(traceFile)}`
+            : `${quoteShellArg(pythonCmd)} ${quoteShellArg(cliPath)} --run ${quoteShellArg(filePath)} --trace-out ${quoteShellArg(traceFile)}`;
     algoTerminal.sendText(cmd, true);
 }
 
@@ -268,6 +436,31 @@ export function activate(context: vscode.ExtensionContext): void {
     diagnosticCollection = vscode.languages.createDiagnosticCollection('algocompiler');
     context.subscriptions.push(diagnosticCollection);
 
+    variablesProvider = new AlgoVariablesViewProvider({
+        onRun: () => {
+            void runCurrentAlgo(context);
+        },
+        onReset: () => {
+            const targetDoc =
+                (vscode.window.activeTextEditor?.document.languageId === 'algo'
+                    ? vscode.window.activeTextEditor.document
+                    : undefined) || lastActiveAlgoDocument;
+            if (targetDoc && !targetDoc.isClosed && targetDoc.languageId === 'algo') {
+                void checkDocument(context, targetDoc, true);
+            } else {
+                variablesProvider?.clear();
+            }
+        },
+    });
+
+    context.subscriptions.push(
+        vscode.window.registerWebviewViewProvider(
+            AlgoVariablesViewProvider.viewType,
+            variablesProvider,
+            { webviewOptions: { retainContextWhenHidden: true } }
+        )
+    );
+
     // IntelliSense & Hover
     context.subscriptions.push(
         vscode.languages.registerCompletionItemProvider(
@@ -300,28 +493,59 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.commands.registerCommand('algocompiler.showPython', () => showGeneratedPython(context))
     );
 
-    // Live diagnostics lifecycle
+    // Live diagnostics & inspector lifecycle
     context.subscriptions.push(
-        vscode.workspace.onDidOpenTextDocument((doc) => void checkDocument(context, doc)),
+        vscode.workspace.onDidOpenTextDocument((doc) => {
+            if (doc.languageId === 'algo') {
+                lastActiveAlgoDocument = doc;
+                void checkDocument(context, doc);
+            }
+        }),
         vscode.workspace.onDidSaveTextDocument((doc) => void checkDocument(context, doc)),
         vscode.workspace.onDidChangeTextDocument((event) => scheduleCheck(context, event.document)),
-        vscode.workspace.onDidCloseTextDocument((doc) => diagnosticCollection.delete(doc.uri)),
+        vscode.workspace.onDidCloseTextDocument((doc) => {
+            diagnosticCollection.delete(doc.uri);
+            if (lastActiveAlgoDocument === doc) {
+                lastActiveAlgoDocument = undefined;
+                if (!variablesProvider?.isRunning()) {
+                    variablesProvider?.clear();
+                }
+            }
+        }),
+        vscode.window.onDidChangeActiveTextEditor((editor) => {
+            if (editor && editor.document.languageId === 'algo') {
+                lastActiveAlgoDocument = editor.document;
+                void checkDocument(context, editor.document);
+            }
+        }),
         vscode.window.onDidCloseTerminal((term) => {
             if (term === algoTerminal) {
                 algoTerminal = undefined;
+                pollTraceFile();
+                if (variablesProvider?.isRunning()) {
+                    variablesProvider.failRun('Terminal AlgoCompiler fermé.');
+                }
+                stopTraceWatcher(true);
             }
         })
     );
 
     // Check any already-open .algo documents on startup
+    if (vscode.window.activeTextEditor?.document.languageId === 'algo') {
+        lastActiveAlgoDocument = vscode.window.activeTextEditor.document;
+    }
     for (const doc of vscode.workspace.textDocuments) {
         if (doc.languageId === 'algo') {
+            if (!lastActiveAlgoDocument) {
+                lastActiveAlgoDocument = doc;
+            }
             void checkDocument(context, doc);
         }
     }
 }
 
 export function deactivate(): void {
+    stopTraceWatcher(true);
     for (const timer of debounceTimers.values()) {
         clearTimeout(timer);
     }

@@ -10,15 +10,18 @@ import os
 import csv
 import io
 import json
+import re
 
 from flask import Blueprint, Response, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import case, func, select
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
+from web.auth import _generate_unique_pseudo
 from web.models import (
     Chapter, Choice, ChallengeSubmission, CourseChapter, CourseSection, Problem,
-    Question, QuizAttempt, TestCase, User, UserBadge, UserProgress, db
+    Question, QuizAttempt, TestCase, User, UserBadge, UserProgress, db,
+    get_current_academic_year,
 )
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -696,6 +699,120 @@ def reset_user_password(user_id):
     u.password_hash = generate_password_hash(pwd)
     db.session.commit()
     return jsonify({'success': True})
+
+
+@admin_bp.route('/api/users/bulk-create', methods=['POST'])
+@admin_required
+def bulk_create_users():
+    payload = request.get_json(silent=True) or {}
+    mode = str(payload.get('mode') or 'generate').strip().lower()
+    password = str(payload.get('password') or '')
+    force_password_change = bool(payload.get('force_password_change', False))
+    use_anonymous_pseudo = bool(payload.get('use_anonymous_pseudo', True))
+
+    if len(password) < 6:
+        return jsonify({
+            'success': False,
+            'error': 'Le mot de passe partagé doit contenir au moins 6 caractères.',
+        }), 400
+
+    candidates = []
+    skipped = []
+
+    if mode == 'list':
+        raw_lines = str(payload.get('lines') or '').splitlines()
+        for raw_line in raw_lines[:150]:
+            line = raw_line.strip()
+            if not line:
+                continue
+            parts = [p.strip() for p in re.split(r'[;,]', line, maxsplit=1)]
+            email = parts[0]
+            pseudo = parts[1] if len(parts) > 1 and parts[1] else ''
+            if '@' not in email or '.' not in email.split('@', 1)[-1]:
+                skipped.append({'email': email or line, 'reason': 'Adresse e-mail invalide'})
+                continue
+            candidates.append((email, pseudo))
+    else:
+        raw_prefix = re.sub(r'[^a-zA-Z0-9._-]', '', str(payload.get('prefix') or 'etudiant').strip()) or 'etudiant'
+        raw_domain = re.sub(r'[^a-zA-Z0-9.-]', '', str(payload.get('domain') or 'algocompiler.local').strip()) or 'algocompiler.local'
+        if '.' not in raw_domain:
+            raw_domain = 'algocompiler.local'
+        try:
+            count = max(1, min(100, int(payload.get('count') or 10)))
+        except (TypeError, ValueError):
+            count = 10
+        try:
+            start_idx = max(1, int(payload.get('start_index') or 1))
+        except (TypeError, ValueError):
+            start_idx = 1
+
+        for i in range(start_idx, start_idx + count):
+            email = f"{raw_prefix}{i:02d}@{raw_domain}"
+            pseudo = '' if use_anonymous_pseudo else f"{raw_prefix}{i:02d}"
+            candidates.append((email, pseudo))
+
+    if not candidates and not skipped:
+        return jsonify({'success': False, 'error': 'Aucun compte à créer.'}), 400
+
+    # Single query to fetch existing emails & names
+    existing_rows = db.session.query(User.email, User.name).all()
+    taken_emails = {str(r[0]).lower() for r in existing_rows if r[0]}
+    taken_names = {str(r[1]).lower() for r in existing_rows if r[1]}
+
+    password_hash = generate_password_hash(password, method='pbkdf2:sha256')
+    study_year = str(get_current_academic_year())
+
+    new_users = []
+    created_summary = []
+    for email, raw_pseudo in candidates:
+        email_lower = email.lower()
+        if email_lower in taken_emails:
+            skipped.append({'email': email, 'reason': 'E-mail déjà existant'})
+            continue
+
+        pseudo = raw_pseudo.strip()
+        if pseudo:
+            if not (3 <= len(pseudo) <= 40):
+                skipped.append({'email': email, 'reason': 'Pseudo invalide (3–40 car.)'})
+                continue
+            if pseudo.lower() in taken_names:
+                pseudo = _generate_unique_pseudo(taken_names)
+        else:
+            pseudo = _generate_unique_pseudo(taken_names)
+
+        taken_emails.add(email_lower)
+        taken_names.add(pseudo.lower())
+
+        user_obj = User(
+            email=email,
+            name=pseudo,
+            study_year=study_year,
+            password_hash=password_hash,
+            email_verified=True,
+            force_password_change=force_password_change,
+        )
+        new_users.append(user_obj)
+        created_summary.append({
+            'name': pseudo,
+            'email': email,
+            'password': password,
+        })
+
+    if new_users:
+        try:
+            db.session.add_all(new_users)
+            db.session.commit()
+        except Exception as exc:
+            db.session.rollback()
+            return jsonify({'success': False, 'error': str(exc)}), 500
+
+    return jsonify({
+        'success': True,
+        'created': created_summary,
+        'skipped': skipped,
+        'total_created': len(created_summary),
+        'total_skipped': len(skipped),
+    })
 
 
 # ── Problems CRUD ─────────────────────────────────────────────────────────────

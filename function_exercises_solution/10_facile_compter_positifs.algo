@@ -1,0 +1,26 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction CompterPositifs(T[100] : Entier, n : Entier) : Entier
+Var
+    i, cpt : Entier;
+Debut
+    cpt := 0;
+    Pour i := 0 a n - 1 Faire
+        Si T[i] > 0 Alors
+            cpt := cpt + 1;
+        FinSi
+    FinPour
+    Retourner(cpt);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCompterPositifs;
+Var
+    T[100] : Entier;
+    n, i : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Ecrire(CompterPositifs(T, n));
+Fin.

@@ -1,0 +1,30 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction FibMod(n : Entier) : Entier
+Var
+    i, a, b, c, moduloVal : Entier;
+Debut
+    moduloVal := 1000000007;
+    Si n <= 0 Alors
+        Retourner(0);
+    FinSi
+    Si n = 1 Alors
+        Retourner(1);
+    FinSi
+    a := 0;
+    b := 1;
+    Pour i := 2 a n Faire
+        c := (a + b) Mod moduloVal;
+        a := b;
+        b := c;
+    FinPour
+    Retourner(b);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestFibMod;
+Var
+    n : Entier;
+Debut
+    Lire(n);
+    Ecrire(FibMod(n));
+Fin.

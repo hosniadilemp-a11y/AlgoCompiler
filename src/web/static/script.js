@@ -137,75 +137,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 "F11": function (cm) {                // Fullscreen
                     toggleIDEFullscreen();
-                },
-                "Enter": function (cm) {
-                    if (cm.getOption("disableInput")) return CodeMirror.Pass;
-                    const cursor = cm.getCursor();
-                    const line = cm.getLine(cursor.line);
-                    const lineTextUntilCursor = line.slice(0, cursor.ch);
-                    const textBefore = lineTextUntilCursor.trim();
-
-                    // 1. Smart Block Auto-Closing (Parity with AlgoExamination)
-                    if (!lineTextUntilCursor.includes('//') && ((lineTextUntilCursor.match(/"/g) || []).length % 2 === 0)) {
-                        let closer = '';
-                        let openerRegex = null;
-                        let closerRegex = null;
-
-                        if (/(^|\s)alors$/i.test(textBefore)) {
-                            closer = 'FinSi;';
-                            openerRegex = /\bSi\b/gi;
-                            closerRegex = /\bFinSi\b/gi;
-                        } else if (/(^|\s)faire$/i.test(textBefore)) {
-                            if (/pour/i.test(textBefore) || /pour\b/i.test(lineTextUntilCursor)) {
-                                closer = 'FinPour;';
-                                openerRegex = /\bPour\b/gi;
-                                closerRegex = /\bFinPour\b/gi;
-                            } else {
-                                closer = 'FinTantQue;';
-                                openerRegex = /\bTantQue\b/gi;
-                                closerRegex = /\bFinTantQue\b/gi;
-                            }
-                        } else if (/^repeter$/i.test(textBefore)) {
-                            closer = "Jusqu'a (condition);";
-                            openerRegex = /\bRepeter\b/gi;
-                            closerRegex = /\bJusqu'a\b/gi;
-                        }
-
-                        if (closer) {
-                            const totalLines = cm.lineCount();
-                            let textAfterCursor = line.slice(cursor.ch) + "\n";
-                            for (let i = cursor.line + 1; i < totalLines; i++) {
-                                textAfterCursor += cm.getLine(i) + "\n";
-                            }
-                            const openersAfter = (textAfterCursor.match(openerRegex) || []).length;
-                            const closersAfter = (textAfterCursor.match(closerRegex) || []).length;
-
-                            if (closersAfter <= openersAfter) {
-                                const indentMatch = line.match(/^\s*/);
-                                const baseIndent = indentMatch ? indentMatch[0] : '';
-                                const innerIndent = baseIndent + '    ';
-                                const insertText = '\n' + innerIndent + '\n' + baseIndent + closer;
-                                cm.replaceRange(insertText, cursor);
-                                cm.setCursor({ line: cursor.line + 1, ch: innerIndent.length });
-                                return;
-                            }
-                        }
-                    }
-
-                    // 2. Auto-semicolon logic:
-                    const trimmedLine = line.trim();
-                    if (trimmedLine.length > 0 &&
-                        !trimmedLine.startsWith("//") &&
-                        !/[;:\.\,\{\[\(\^]$/.test(trimmedLine) &&
-                        !/^(Algorithme|Var|Const|Debut|Alors|Faire|Sinon|Repeter|Type|Enregistrement|Fin|FinSi|FinPour|FinTantQue)/i.test(trimmedLine) &&
-                        !/\s+(Alors|Faire)$/i.test(trimmedLine)
-                    ) {
-                        const lastCharIdx = line.search(/\S\s*$/);
-                        if (cursor.ch > lastCharIdx) {
-                            cm.replaceRange(";", { line: cursor.line, ch: line.length });
-                        }
-                    }
-                    return CodeMirror.Pass;
                 }
             },
 
@@ -224,6 +155,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.editor = editor;
         editor.setSize("100%", null); // Let flex handle height
+
+        if (window.AlgoEditorEnhancements && typeof window.AlgoEditorEnhancements.attach === "function") {
+            window.AlgoEditorEnhancements.attach(editor);
+        }
 
         function applyEditorThemeFromBody() {
             if (!editor) return;
@@ -256,21 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.warn("Unable to read pending course code from storage:", error);
         }
 
-        // Auto-trigger autocomplete after typing
-        let typingTimer;
-        editor.on("inputRead", function (cm, change) {
-            if (change.text[0].match(/[\w]/)) {
-                clearTimeout(typingTimer);
-                typingTimer = setTimeout(function () {
-                    // Only show if user has typed at least 2 characters
-                    var cursor = cm.getCursor();
-                    var token = cm.getTokenAt(cursor);
-                    if (token.string.length >= 2) {
-                        cm.showHint({ hint: CodeMirror.helpers.hint.algo });
-                    }
-                }, 300); // 300ms delay
-            }
-        });
+        // (Autocomplete & electric dedent handled via AlgoEditorEnhancements.attach)
 
         // (Removed editor-only fullscreen option mapping)
     }
@@ -348,14 +269,42 @@ document.addEventListener('DOMContentLoaded', () => {
         var formatted = [];
         var indentLevel = 0;
         var indentStr = '    '; // 4 spaces
+        var inRecord = false;
 
         for (var i = 0; i < lines.length; i++) {
             var line = lines[i].trim();
+            var codeOnly = line.replace(/\bjusqu'a\b/gi, 'Jusqua').replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/\/\/.*$/, '').trim();
+
+            // Top-level declarations reset indent to 0
+            if (/^(Algorithme|Fonction|Procedure)\b/i.test(codeOnly)) {
+                indentLevel = 0;
+                inRecord = false;
+                formatted.push(line);
+                continue;
+            }
+
+            // Type X = Enregistrement opens a record block
+            if (/^Type\b.*\bEnregistrement\b/i.test(codeOnly)) {
+                indentLevel = Math.max(0, indentLevel);
+                formatted.push(indentStr.repeat(indentLevel) + line);
+                indentLevel++;
+                inRecord = true;
+                continue;
+            }
+
+            // Optional Debut inside Enregistrement shares record header column
+            if (inRecord && /^Debut\b/i.test(codeOnly)) {
+                var recHeaderIndent = Math.max(0, indentLevel - 1);
+                formatted.push(indentStr.repeat(recHeaderIndent) + line);
+                continue;
+            }
 
             // Decrease indent BEFORE the line for block-closing or section-switching keywords
-            // These keywords should shift back out to the same level as their header
-            if (/^(Fin|Sinon|Jusqua|Debut|Var|Const|Type)/i.test(line)) {
+            if (/^(Fin(?:\s*(?:Si|Pour|Tant\s*Que))?[\.;]?|Fsi;?|Sinon|Jusqua|Debut|Var|Const|Type)\b/i.test(codeOnly)) {
                 indentLevel = Math.max(0, indentLevel - 1);
+                if (inRecord && /^Fin\b/i.test(codeOnly)) {
+                    inRecord = false;
+                }
             }
 
             // Add formatted line
@@ -365,11 +314,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 formatted.push('');
             }
 
+            // Skip indent increment for same-line closed blocks
+            if (/^Si\b.*\b(?:FinSi|Fsi|Fin\s+Si)\b/i.test(codeOnly) ||
+                /^Pour\b.*\b(?:FinPour|Fin\s+Pour)\b/i.test(codeOnly) ||
+                /^(?:Tant\s*Que|TantQue)\b.*\b(?:FinTantQue|Fin\s+Tant\s*Que)\b/i.test(codeOnly)) {
+                continue;
+            }
+
             // Increase indent AFTER the line for block-opening keywords
-            // Note: Algorithme, Fonction, Procedure themselves don't increase indent
-            // because the next line is usually Var/Debut which will handle its own indent.
-            if (/^(Var|Const|Debut|Si|Sinon|Pour\s|Tant\s*Que\s|Repeter|Type|Enregistrement)/i.test(line) ||
-                /\s+(Alors|Faire|Enregistrement)$/i.test(line)) {
+            if (/^(Var|Const|Debut|Sinon|Repeter|Enregistrement)\b/i.test(codeOnly) ||
+                /\b(Alors|Faire|Enregistrement)$/i.test(codeOnly)) {
                 indentLevel++;
             }
         }

@@ -1,0 +1,23 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction MaxTrois(a : Entier, b : Entier, c : Entier) : Entier
+Var
+    m : Entier;
+Debut
+    m := a;
+    Si b > m Alors
+        m := b;
+    FinSi
+    Si c > m Alors
+        m := c;
+    FinSi
+    Retourner(m);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestMaxTrois;
+Var
+    a, b, c : Entier;
+Debut
+    Lire(a, b, c);
+    Ecrire(MaxTrois(a, b, c));
+Fin.

@@ -1,0 +1,25 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction PuissanceMod(a : Entier, b : Entier, m : Entier) : Entier
+Var
+    res, base : Entier;
+Debut
+    res := 1 Mod m;
+    base := a Mod m;
+    TantQue b > 0 Faire
+        Si b Mod 2 = 1 Alors
+            res := (res * base) Mod m;
+        FinSi
+        base := (base * base) Mod m;
+        b := b Div 2;
+    FinTantQue
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPuissanceMod;
+Var
+    a, b, m : Entier;
+Debut
+    Lire(a, b, m);
+    Ecrire(PuissanceMod(a, b, m));
+Fin.

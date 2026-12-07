@@ -1,0 +1,45 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction TraceMatrice(M[20][20] : Entier, n : Entier) : Entier
+Var
+    i, tr : Entier;
+Debut
+    tr := 0;
+    Pour i := 0 a n - 1 Faire
+        tr := tr + M[i][i];
+    FinPour
+    Retourner(tr);
+Fin;
+
+Fonction EstSymetrique(M[20][20] : Entier, n : Entier) : Booleen
+Var
+    i, j : Entier;
+Debut
+    Pour i := 0 a n - 1 Faire
+        Pour j := i + 1 a n - 1 Faire
+            Si M[i][j] <> M[j][i] Alors
+                Retourner(Faux);
+            FinSi
+        FinPour
+    FinPour
+    Retourner(Vrai);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestMatrice;
+Var
+    M[20][20] : Entier;
+    n, i, j, tr : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Pour j := 0 a n - 1 Faire
+            Lire(M[i][j]);
+        FinPour
+    FinPour
+    tr := TraceMatrice(M, n);
+    Si EstSymetrique(M, n) Alors
+        Ecrire(tr, "Vrai");
+    Sinon
+        Ecrire(tr, "Faux");
+    FinSi
+Fin.

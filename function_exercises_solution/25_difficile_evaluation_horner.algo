@@ -1,0 +1,27 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction EvaluerHorner(C[50] : Entier, degre : Entier, x : Entier) : Entier
+Var
+    i, res : Entier;
+Debut
+    res := C[degre];
+    i := degre - 1;
+    TantQue i >= 0 Faire
+        res := res * x + C[i];
+        i := i - 1;
+    FinTantQue
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestHorner;
+Var
+    C[50] : Entier;
+    d, i, x : Entier;
+Debut
+    Lire(d);
+    Pour i := 0 a d Faire
+        Lire(C[i]);
+    FinPour
+    Lire(x);
+    Ecrire(EvaluerHorner(C, d, x));
+Fin.

@@ -1,0 +1,24 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction Catalan(n : Entier) : Entier
+Var
+    C[20] : Entier;
+    i, j : Entier;
+Debut
+    C[0] := 1;
+    Pour i := 1 a n Faire
+        C[i] := 0;
+        Pour j := 0 a i - 1 Faire
+            C[i] := C[i] + C[j] * C[i - 1 - j];
+        FinPour
+    FinPour
+    Retourner(C[n]);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCatalan;
+Var
+    n : Entier;
+Debut
+    Lire(n);
+    Ecrire(Catalan(n));
+Fin.

@@ -102,6 +102,10 @@
             mode: "algo",
             theme: isLightTheme() ? "default" : "dracula",
             lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            indentWithTabs: false,
+            smartIndent: true,
             autoCloseBrackets: true,
             matchBrackets: true,
             styleActiveLine: true,
@@ -109,6 +113,9 @@
             gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
             extraKeys: { "Ctrl-Space": "autocomplete" },
         });
+        if (window.AlgoEditorEnhancements && typeof window.AlgoEditorEnhancements.attach === "function") {
+            window.AlgoEditorEnhancements.attach(state.editor);
+        }
         window.addEventListener("themechange", () => {
             if (state.editor) {
                 state.editor.setOption("theme", isLightTheme() ? "default" : "dracula");
@@ -736,10 +743,10 @@
     function initScoreboardDom(replay) {
         const scoresDiv = $("liveScores");
         state.scoreRefs = {};
-        scoresDiv.innerHTML = replay.players.map((p) => `
-            <div class="score-row">
+        scoresDiv.innerHTML = replay.players.map((p, idx) => `
+            <div id="scoreRow_${p.id}" class="score-row" style="order:${idx}">
                 <div class="score-row-top">
-                    <span style="color:${p.color}">● ${escapeHtml(p.name)}</span>
+                    <span><span id="scoreRank_${p.id}" class="score-rank">#${idx + 1}</span><span style="color:${p.color}">● ${escapeHtml(p.name)}</span></span>
                     <span id="scoreVal_${p.id}">0 (0.0%)</span>
                 </div>
                 <div class="score-bar-track">
@@ -749,6 +756,8 @@
         `).join("");
         replay.players.forEach((p) => {
             state.scoreRefs[p.id] = {
+                rowEl: $(`scoreRow_${p.id}`),
+                rankEl: $(`scoreRank_${p.id}`),
                 valEl: $(`scoreVal_${p.id}`),
                 barEl: $(`scoreBar_${p.id}`),
             };
@@ -846,16 +855,26 @@
             ctx.stroke();
         }
 
-        // Update scoreboard text & bars in-place (ZERO innerHTML thrashing)
+        // Update scoreboard text, bars, rank & order in-place (ZERO innerHTML thrashing)
         const total = Math.max(1, replay.paintable_cells || rows * cols);
-        for (let i = 0; i < replay.players.length; i++) {
-            const p = replay.players[i];
+        const ranked = replay.players
+            .map((p) => ({ p, sc: frame.scores[String(p.id)] || 0 }))
+            .sort((a, b) => (b.sc - a.sc) || (a.p.id - b.p.id));
+        let prevRank = 1;
+        for (let i = 0; i < ranked.length; i++) {
+            const { p, sc } = ranked[i];
             const ref = state.scoreRefs[p.id];
             if (!ref) continue;
-            const sc = frame.scores[String(p.id)] || 0;
+            const displayRank = (i > 0 && sc === ranked[i - 1].sc) ? prevRank : (i + 1);
+            prevRank = displayRank;
             const pct = ((sc / total) * 100).toFixed(1);
             ref.valEl.textContent = `${sc} (${pct}%)`;
             ref.barEl.style.width = `${pct}%`;
+            if (ref.rankEl) ref.rankEl.textContent = `#${displayRank}`;
+            if (ref.rowEl) {
+                ref.rowEl.style.order = String(i);
+                ref.rowEl.classList.toggle("is-leader", displayRank === 1 && sc > 0);
+            }
         }
     }
 
@@ -1343,7 +1362,7 @@
                 });
                 loadReplay(res.replay, false, true);
                 state.historyLoaded = true;
-                loadMyMatches().catch(() => {});
+                setTimeout(() => loadMyMatches().catch(() => {}), 1200);
             } catch (err) {
                 swalThemed({ icon: "error", title: "Erreur", text: err.message });
             } finally {
