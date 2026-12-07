@@ -4677,7 +4677,13 @@ def record_live_challenge_activity(
         else:
             if user_name:
                 entry['name'] = user_name
+            was_idle = (now_ts - entry.get('last_ping_ts', 0)) > LIVE_ONLINE_TTL_SECONDS
             entry['last_ping_ts'] = now_ts
+            if was_idle:
+                # Fresh active timer if returning after abandonment
+                entry['started_ts'] = now_ts
+                if last_error is None:
+                    entry['last_error'] = ''
             if state is not None:
                 entry['state'] = state
 
@@ -4734,6 +4740,25 @@ def live_challenge_heartbeat(problem_id):
     return jsonify({
         'success': True,
         'authenticated': True,
+        'online_count': count_live_online_for_problem(problem_id),
+    })
+
+
+def remove_live_challenge_presence(problem_id, user_id):
+    """Remove a user from live presence when leaving/closing a challenge page."""
+    if not problem_id or not user_id:
+        return
+    key = (int(problem_id), int(user_id))
+    with LIVE_CHALLENGE_PRESENCE_LOCK:
+        LIVE_CHALLENGE_PRESENCE.pop(key, None)
+
+
+@app.route('/api/challenge/<int:problem_id>/leave', methods=['POST'])
+def live_challenge_leave(problem_id):
+    if current_user.is_authenticated:
+        remove_live_challenge_presence(problem_id, current_user.id)
+    return jsonify({
+        'success': True,
         'online_count': count_live_online_for_problem(problem_id),
     })
 
@@ -4846,12 +4871,9 @@ def live_contest(problem_id):
         last_ping = pdata.get('last_ping_ts')
         is_online = bool(last_ping is not None and (now_ts - last_ping) <= LIVE_ONLINE_TTL_SECONDS)
 
-        if not is_online and data['user_obj'] is not None and data['user_obj'].last_seen and data['completed_at'] is None:
-            ls = data['user_obj'].last_seen
-            if ls.tzinfo is not None:
-                ls = ls.astimezone(datetime.timezone.utc).replace(tzinfo=None)
-            if (now_utc - ls).total_seconds() <= 60:
-                is_online = True
+        # Hide abandoned runs: keep only participants who completed the challenge or are active now
+        if not data['passed'] and not is_online:
+            continue
 
         public_passed = int(pdata.get('public_passed') or 0)
         public_total = int(pdata.get('public_total') or 0)
@@ -4883,11 +4905,11 @@ def live_contest(problem_id):
         if data['attempts'] > 0 and data['best_time'] is not None:
             time_taken = int(data['best_time'])
             is_elapsed_live = False
-        elif data['started_at'] is not None:
-            time_taken = max(0, int((now_utc - data['started_at']).total_seconds()))
-            is_elapsed_live = True
         elif pdata.get('started_ts'):
             time_taken = max(0, int(now_ts - pdata['started_ts']))
+            is_elapsed_live = True
+        elif data['started_at'] is not None:
+            time_taken = max(0, int((now_utc - data['started_at']).total_seconds()))
             is_elapsed_live = True
         else:
             time_taken = 0

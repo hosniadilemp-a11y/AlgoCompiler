@@ -220,8 +220,8 @@
                 return "punctuation";
             }
 
-            // Handle words (keywords, types, identifiers) - support hyphens NOT before >
-            if (stream.match(/[a-zA-ZÀ-ÿ_][a-zA-ZÀ-ÿ0-9_]*(-(?!>)[a-zA-ZÀ-ÿ0-9_]*)*/)) {
+            // Handle words (keywords, types, identifiers)
+            if (stream.match(/[a-zA-ZÀ-ÿ_][a-zA-ZÀ-ÿ0-9_]*/)) {
                 var word = stream.current().toLowerCase();
 
                 // After 'type' keyword, the next word is a user-defined type name

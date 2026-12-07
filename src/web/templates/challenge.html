@@ -291,17 +291,44 @@
                 : 0;
             fetch(`/api/challenge/${window.CURRENT_PROBLEM_ID}/heartbeat`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': window.APP_CSRF_TOKEN || ''
+                },
                 body: JSON.stringify({ code_lines: codeLines }),
             })
                 .then((r) => (r.ok ? r.json() : null))
                 .then((data) => {
                     const btn = document.getElementById('live-contest-btn');
-                    if (btn && data && data.success && data.online_count > 0) {
-                        btn.innerHTML = `<i class="fas fa-bolt"></i> Live <span style="background:rgba(46,204,113,0.25); color:#2ecc71; padding:1px 6px; border-radius:999px; font-size:0.78em; margin-left:4px;">${data.online_count}</span>`;
+                    if (btn && data && data.success) {
+                        if (data.online_count > 0) {
+                            btn.innerHTML = `<i class="fas fa-bolt"></i> Live <span style="background:rgba(46,204,113,0.25); color:#2ecc71; padding:1px 6px; border-radius:999px; font-size:0.78em; margin-left:4px;">${data.online_count}</span>`;
+                        } else {
+                            btn.innerHTML = `<i class="fas fa-bolt"></i> Live`;
+                        }
                     }
                 })
                 .catch(() => {});
+        }
+
+        function sendLiveLeave() {
+            if (!window.CURRENT_PROBLEM_ID) return;
+            const payload = JSON.stringify({ csrf_token: window.APP_CSRF_TOKEN || '' });
+            const url = `/api/challenge/${window.CURRENT_PROBLEM_ID}/leave`;
+            if (navigator.sendBeacon) {
+                const blob = new Blob([payload], { type: 'application/json' });
+                navigator.sendBeacon(url, blob);
+            } else {
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': window.APP_CSRF_TOKEN || ''
+                    },
+                    body: payload,
+                    keepalive: true,
+                }).catch(() => {});
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -311,6 +338,12 @@
                     sendLiveHeartbeat();
                 }
             }, 15000);
+        });
+        window.addEventListener('pagehide', sendLiveLeave);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                sendLiveHeartbeat();
+            }
         });
 
         document.getElementById('live-contest-btn').addEventListener('click', () => {

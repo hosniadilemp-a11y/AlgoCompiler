@@ -300,40 +300,84 @@ body.dark-theme .problems-header {
 }
 
 .topic-tag {
-    background: rgba(0, 86, 179, 0.1);
-    color: var(--primary-color, #0056b3);
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+    border: 1px solid rgba(37, 99, 235, 0.24);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
     font-weight: 600;
+    letter-spacing: 0.3px;
 }
 
-body.dark-theme .topic-tag {
-    background: rgba(96, 165, 250, 0.18);
+body.dark-theme .topic-tag,
+body:not(.light-theme) .topic-tag {
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.3);
 }
 
 .difficulty-badge {
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
+    border: 1px solid transparent;
 }
 
-.difficulty-Easy {
-    background-color: rgba(40, 167, 69, 0.1);
-    color: #28a745;
+.difficulty-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
 }
 
-.difficulty-Medium {
-    background-color: rgba(253, 126, 20, 0.1);
-    color: #fd7e14;
+.difficulty-badge.difficulty-Easy {
+    background-color: rgba(22, 163, 74, 0.12);
+    color: #15803d;
+    border-color: rgba(22, 163, 74, 0.3);
 }
 
-.difficulty-Hard {
-    background-color: rgba(220, 53, 69, 0.1);
-    color: #dc3545;
+.difficulty-badge.difficulty-Medium {
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+.difficulty-badge.difficulty-Hard {
+    background-color: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+body.dark-theme .difficulty-badge.difficulty-Easy,
+body:not(.light-theme) .difficulty-badge.difficulty-Easy {
+    background-color: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+body.dark-theme .difficulty-badge.difficulty-Medium,
+body:not(.light-theme) .difficulty-badge.difficulty-Medium {
+    background-color: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.38);
+}
+
+body.dark-theme .difficulty-badge.difficulty-Hard,
+body:not(.light-theme) .difficulty-badge.difficulty-Hard {
+    background-color: rgba(248, 113, 113, 0.16);
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.38);
 }
 
 .solver-count {

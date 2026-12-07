@@ -1240,7 +1240,7 @@
             // 3. Identifier / keyword / snippet / variable / function completions
             var start = cursor.ch;
             var end = cursor.ch;
-            while (start > 0 && /[\wÀ-ÿ-]/.test(line.charAt(start - 1))) --start;
+            while (start > 0 && /[\wÀ-ÿ]/.test(line.charAt(start - 1))) --start;
             while (end < line.length && /[\wÀ-ÿ]/.test(line.charAt(end))) ++end;
 
             var curWord = line.slice(start, cursor.ch).toLowerCase();
@@ -1659,7 +1659,7 @@
                     if (tokNow && (tokNow.type === "comment" || tokNow.type === "string")) return;
 
                     var s = cur.ch;
-                    while (s > 0 && /[\wÀ-ÿ-]/.test(lnText.charAt(s - 1))) --s;
+                    while (s > 0 && /[\wÀ-ÿ]/.test(lnText.charAt(s - 1))) --s;
                     var word = lnText.slice(s, cur.ch);
                     if (!word) return;
 

@@ -137,7 +137,7 @@ def t_JUSQUA(t):
     return t
 
 def t_ID(t):
-    r'[a-zA-Z_]([a-zA-Z_0-9]|(-(?!>)))*'
+    r'[a-zA-Z_][a-zA-Z_0-9]*'
     t.type = reserved.get(t.value.lower(), 'ID')    # Check for reserved words
     # print(f"DEBUG LEXER: {t.value} -> {t.type}") # Commented out to reduce noise, enable if needed
     
