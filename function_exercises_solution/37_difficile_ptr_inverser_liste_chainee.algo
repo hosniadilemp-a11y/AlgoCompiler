@@ -1,0 +1,59 @@
+Type Noeud = Enregistrement
+    val : Entier;
+    suiv : ^Noeud;
+Fin;
+
+// === DEBUT ZONE EDITABLE ===
+Fonction InverserListe(tete : ^Noeud) : ^Noeud
+Var
+    prec, courant, suivant : ^Noeud;
+Debut
+    prec := NIL;
+    courant := tete;
+    TantQue courant <> NIL Faire
+        suivant := courant->suiv;
+        courant->suiv := prec;
+        prec := courant;
+        courant := suivant;
+    FinTantQue
+    Retourner(prec);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestInverserListe;
+Var
+    n, i, v : Entier;
+    tete, queue, nouv, cur, tmp : ^Noeud;
+Debut
+    Lire(n);
+    tete := NIL;
+    queue := NIL;
+    Pour i := 0 a n - 1 Faire
+        Lire(v);
+        nouv := Allouer(Taille(Noeud));
+        nouv->val := v;
+        nouv->suiv := NIL;
+        Si tete = NIL Alors
+            tete := nouv;
+            queue := nouv;
+        Sinon
+            queue->suiv := nouv;
+            queue := nouv;
+        FinSi
+    FinPour
+    tete := InverserListe(tete);
+    Si tete = NIL Alors
+        Ecrire("VIDE");
+    Sinon
+        cur := tete;
+        TantQue cur <> NIL Faire
+            Ecrire(cur->val);
+            cur := cur->suiv;
+        FinTantQue
+        TantQue tete <> NIL Faire
+            tmp := tete->suiv;
+            Liberer(tete);
+            tete := tmp;
+        FinTantQue
+    FinSi
+Fin.

@@ -1,0 +1,50 @@
+Type Noeud = Enregistrement
+    val : Entier;
+    suiv : ^Noeud;
+Fin;
+
+// === DEBUT ZONE EDITABLE ===
+Procedure AnalyserListe(tete : ^Noeud, nb : ^Entier, somme : ^Entier)
+Var
+    cur : ^Noeud;
+Debut
+    nb^ := 0;
+    somme^ := 0;
+    cur := tete;
+    TantQue cur <> NIL Faire
+        nb^ := nb^ + 1;
+        somme^ := somme^ + cur->val;
+        cur := cur->suiv;
+    FinTantQue
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestAnalyserListe;
+Var
+    n, i, v, nb, s : Entier;
+    tete, queue, nouv, tmp : ^Noeud;
+Debut
+    Lire(n);
+    tete := NIL;
+    queue := NIL;
+    Pour i := 0 a n - 1 Faire
+        Lire(v);
+        nouv := Allouer(Taille(Noeud));
+        nouv->val := v;
+        nouv->suiv := NIL;
+        Si tete = NIL Alors
+            tete := nouv;
+            queue := nouv;
+        Sinon
+            queue->suiv := nouv;
+            queue := nouv;
+        FinSi
+    FinPour
+    AnalyserListe(tete, &nb, &s);
+    Ecrire(nb, s);
+    TantQue tete <> NIL Faire
+        tmp := tete->suiv;
+        Liberer(tete);
+        tete := tmp;
+    FinTantQue
+Fin.

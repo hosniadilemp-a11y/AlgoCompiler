@@ -1,0 +1,37 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction TrouverPointeur(T : ^Entier, n : Entier, cible : Entier) : ^Entier
+Var
+    i : Entier;
+Debut
+    Pour i := 0 a n - 1 Faire
+        Si (T + i)^ = cible Alors
+            Retourner(T + i);
+        FinSi
+    FinPour
+    Retourner(NIL);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTrouverPointeur;
+Var
+    T[100] : Entier;
+    n, i, cible, idx : Entier;
+    p : ^Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Lire(cible);
+    p := TrouverPointeur(T, n, cible);
+    Si p = NIL Alors
+        Ecrire(-1);
+    Sinon
+        idx := p - &T[0];
+        p^ := p^ * 2;
+        Ecrire(idx);
+        Pour i := 0 a n - 1 Faire
+            Ecrire(T[i]);
+        FinPour
+    FinSi
+Fin.

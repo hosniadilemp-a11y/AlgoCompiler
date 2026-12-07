@@ -1,0 +1,36 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction SontAnagrammes(s1 : Chaine, s2 : Chaine) : Booleen
+Var
+    freq[26] : Entier;
+    i, n, idx : Entier;
+Debut
+    n := Longueur(s1);
+    Si n <> Longueur(s2) Alors
+        Retourner(Faux);
+    FinSi
+    Pour i := 0 a 25 Faire
+        freq[i] := 0;
+    FinPour
+    Pour i := 0 a n - 1 Faire
+        idx := ASCII(s1[i]) - ASCII('a');
+        freq[idx] := freq[idx] + 1;
+        idx := ASCII(s2[i]) - ASCII('a');
+        freq[idx] := freq[idx] - 1;
+    FinPour
+    Pour i := 0 a 25 Faire
+        Si freq[i] <> 0 Alors
+            Retourner(Faux);
+        FinSi
+    FinPour
+    Retourner(Vrai);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestSontAnagrammes;
+Var
+    s1[105], s2[105] : Chaine;
+Debut
+    Lire(s1);
+    Lire(s2);
+    Ecrire(SontAnagrammes(s1, s2));
+Fin.

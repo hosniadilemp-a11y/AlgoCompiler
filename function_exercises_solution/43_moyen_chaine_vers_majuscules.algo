@@ -1,0 +1,31 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction VersMajuscules(s : Chaine) : Chaine
+Var
+    res[105], maj[30] : Chaine;
+    i, n, pos : Entier;
+    c : Caractere;
+Debut
+    maj := "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    n := Longueur(s);
+    Pour i := 0 a n - 1 Faire
+        c := s[i];
+        Si (c >= 'a') Et (c <= 'z') Alors
+            pos := ASCII(c) - ASCII('a');
+            res[i] := maj[pos];
+        Sinon
+            res[i] := c;
+        FinSi
+    FinPour
+    res[n] := '#0';
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestVersMajuscules;
+Var
+    s[105], res[105] : Chaine;
+Debut
+    Lire(s);
+    res := VersMajuscules(s);
+    Ecrire(res);
+Fin.

@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Procedure InverserTableau(T[100] : Entier, n : Entier)
+Procedure InverserTableau(T : ^Entier, n : Entier)
 Var
     i, tmp : Entier;
 Debut

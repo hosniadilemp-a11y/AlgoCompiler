@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction SommeTableau(T[100] : Entier, n : Entier) : Entier
+Fonction SommeTableau(T : ^Entier, n : Entier) : Entier
 Var
     i, s : Entier;
 Debut

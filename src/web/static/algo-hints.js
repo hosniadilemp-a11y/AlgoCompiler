@@ -207,34 +207,34 @@
         "pour": makeSnippet(
             "pour",
             [
-                "Pour i := 1 a N Faire",
+                "Pour i := 0 a n-1 Faire",
                 "    ",
                 "FinPour;"
             ],
             [
                 { lineOffset: 0, chOffset: 5, length: 1 },
                 { lineOffset: 0, chOffset: 10, length: 1 },
-                { lineOffset: 0, chOffset: 14, length: 1 },
+                { lineOffset: 0, chOffset: 14, length: 3 },
                 { lineOffset: 1, chOffset: 4, length: 0 }
             ],
-            "Pour i := 1 a N Faire ... FinPour;",
+            "Pour i := 0 a n-1 Faire ... FinPour;",
             "boucle bornée",
             true
         ),
         "pout": makeSnippet(
             "pout",
             [
-                "Pour i := 1 a N Faire",
+                "Pour i := 0 a n-1 Faire",
                 "    ",
                 "FinPour;"
             ],
             [
                 { lineOffset: 0, chOffset: 5, length: 1 },
                 { lineOffset: 0, chOffset: 10, length: 1 },
-                { lineOffset: 0, chOffset: 14, length: 1 },
+                { lineOffset: 0, chOffset: 14, length: 3 },
                 { lineOffset: 1, chOffset: 4, length: 0 }
             ],
-            "Pour i := 1 a N Faire (alias)",
+            "Pour i := 0 a n-1 Faire (alias)",
             "boucle bornée",
             true
         ),

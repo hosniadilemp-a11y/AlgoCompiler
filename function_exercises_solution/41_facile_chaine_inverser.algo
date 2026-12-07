@@ -1,0 +1,23 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction InverserChaine(s : Chaine) : Chaine
+Var
+    res[105] : Chaine;
+    i, n : Entier;
+Debut
+    n := Longueur(s);
+    Pour i := 0 a n - 1 Faire
+        res[i] := s[n - 1 - i];
+    FinPour
+    res[n] := '#0';
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestInverserChaine;
+Var
+    s[105], inv[105] : Chaine;
+Debut
+    Lire(s);
+    inv := InverserChaine(s);
+    Ecrire(inv);
+Fin.

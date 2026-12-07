@@ -1,0 +1,26 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction CompterVoyelles(s : Chaine) : Entier
+Var
+    i, n, nb : Entier;
+    c : Caractere;
+Debut
+    n := Longueur(s);
+    nb := 0;
+    Pour i := 0 a n - 1 Faire
+        c := s[i];
+        Si (c = 'a') Ou (c = 'e') Ou (c = 'i') Ou (c = 'o') Ou (c = 'u') Ou (c = 'y') Ou
+           (c = 'A') Ou (c = 'E') Ou (c = 'I') Ou (c = 'O') Ou (c = 'U') Ou (c = 'Y') Alors
+            nb := nb + 1;
+        FinSi
+    FinPour
+    Retourner(nb);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCompterVoyelles;
+Var
+    s[100] : Chaine;
+Debut
+    Lire(s);
+    Ecrire(CompterVoyelles(s));
+Fin.

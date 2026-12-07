@@ -98,23 +98,31 @@ document.addEventListener('DOMContentLoaded', () => {
         body = body.replace(/```[\s\S]*?```/g, ' ');
         body = body.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => `$${expr.trim()}$`);
         body = body.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => `\\(${expr.trim()}\\)`);
-        body = body.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+        body = body.replace(/\s+/g, ' ').trim();
 
-        // Tokenize math spans so markdown symbols outside math are stripped and math delimiters are never split
+        // Tokenize math spans FIRST so LaTeX `<` and `>` never look like HTML tags, and delimiters stay intact
         const mathRegex = /(\$[^\n$]+?\$|\\\([\s\S]+?\\\))/g;
         const segments = [];
         let lastIdx = 0;
         let match;
         while ((match = mathRegex.exec(body)) !== null) {
             if (match.index > lastIdx) {
-                const plain = body.slice(lastIdx, match.index).replace(/[#*`_]/g, '');
+                const plain = body
+                    .slice(lastIdx, match.index)
+                    .replace(/<\/?[a-zA-Z][^>]*>/g, ' ')
+                    .replace(/[#*`_]/g, '')
+                    .replace(/\s+/g, ' ');
                 if (plain) segments.push({ isMath: false, text: plain });
             }
             segments.push({ isMath: true, text: match[0] });
             lastIdx = mathRegex.lastIndex;
         }
         if (lastIdx < body.length) {
-            const plain = body.slice(lastIdx).replace(/[#*`_]/g, '');
+            const plain = body
+                .slice(lastIdx)
+                .replace(/<\/?[a-zA-Z][^>]*>/g, ' ')
+                .replace(/[#*`_]/g, '')
+                .replace(/\s+/g, ' ');
             if (plain) segments.push({ isMath: false, text: plain });
         }
 

@@ -1,0 +1,27 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction ProduitScalaire(A : ^Entier, B : ^Entier, n : Entier) : Entier
+Var
+    i, s : Entier;
+Debut
+    s := 0;
+    Pour i := 0 a n - 1 Faire
+        s := s + (A + i)^ * (B + i)^;
+    FinPour
+    Retourner(s);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestProduitScalaire;
+Var
+    A[100], B[100] : Entier;
+    i, n : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(A[i]);
+    FinPour
+    Pour i := 0 a n - 1 Faire
+        Lire(B[i]);
+    FinPour
+    Ecrire(ProduitScalaire(A, B, n));
+Fin.

@@ -1,0 +1,42 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure EchangerPtr(a : ^Entier, b : ^Entier)
+Var
+    tmp : Entier;
+Debut
+    tmp := a^;
+    a^ := b^;
+    b^ := tmp;
+Fin;
+
+Fonction Partitionner(T : ^Entier, n : Entier) : Entier
+Var
+    pivot, i, j : Entier;
+Debut
+    pivot := (T + n - 1)^;
+    i := 0;
+    Pour j := 0 a n - 2 Faire
+        Si (T + j)^ <= pivot Alors
+            EchangerPtr(T + i, T + j);
+            i := i + 1;
+        FinSi
+    FinPour
+    EchangerPtr(T + i, T + n - 1);
+    Retourner(i);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPartitionner;
+Var
+    T[100] : Entier;
+    n, i, p : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    p := Partitionner(T, n);
+    Ecrire(p);
+    Pour i := 0 a n - 1 Faire
+        Ecrire(T[i]);
+    FinPour
+Fin.

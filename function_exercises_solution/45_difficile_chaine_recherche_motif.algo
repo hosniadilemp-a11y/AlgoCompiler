@@ -1,0 +1,36 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction TrouverMotif(texte : Chaine, motif : Chaine) : Entier
+Var
+    n, m, i, j : Entier;
+    correspond : Booleen;
+Debut
+    n := Longueur(texte);
+    m := Longueur(motif);
+    Si m > n Alors
+        Retourner(-1);
+    FinSi
+    Pour i := 0 a n - m Faire
+        correspond := Vrai;
+        j := 0;
+        TantQue (j < m) Et correspond Faire
+            Si texte[i + j] <> motif[j] Alors
+                correspond := Faux;
+            FinSi
+            j := j + 1;
+        FinTantQue
+        Si correspond Alors
+            Retourner(i);
+        FinSi
+    FinPour
+    Retourner(-1);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTrouverMotif;
+Var
+    texte[105], motif[105] : Chaine;
+Debut
+    Lire(texte);
+    Lire(motif);
+    Ecrire(TrouverMotif(texte, motif));
+Fin.

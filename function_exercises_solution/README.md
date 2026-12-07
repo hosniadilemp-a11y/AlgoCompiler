@@ -1,7 +1,11 @@
-# Solutions des 30 Exercices — Fonctions & Procédures (AlgoCompiler)
+# Solutions des 45 Exercices — Fonctions, Pointeurs & Chaînes (AlgoCompiler)
 
 Chaque fichier `.algo` ci-dessous contient la solution complète vérifiée (100 % des cas de test publics et cachés réussis).
 Toutes les solutions modifient **uniquement** le code situé entre `// === DEBUT ZONE EDITABLE ===` et `// === FIN ZONE EDITABLE ===`.
+
+- Exercices 01–30 : Fonctions, récursivité, enregistrements et tableaux transmis par pointeur (`T : ^Entier`)
+- Exercices 31–39 : Pointeurs (`^Entier`, `^Noeud`, `^^Entier`, `Allouer`/`Liberer`, arithmétique & listes chaînées)
+- Exercices 40–45 : Chaînes de caractères (`Chaine`, `Caractere`, `Longueur`, `ASCII`, recherche de motif)
 
 | # | ID DB | Difficulté | Exercice | Fichier Solution | Tests |
 |---|---|---|---|---|---|
@@ -35,3 +39,18 @@ Toutes les solutions modifient **uniquement** le code situé entre `// === DEBUT
 | 28 | 102 | Difficile | 28 · Fusion de Deux Tableaux Triés en $O(n_A + n_B)$ | [`28_difficile_fusion_tableaux_tries.algo`](./28_difficile_fusion_tableaux_tries.algo) | 6 |
 | 29 | 103 | Difficile | 29 · Nombres de Catalan | [`29_difficile_nombres_catalan.algo`](./29_difficile_nombres_catalan.algo) | 6 |
 | 30 | 104 | Difficile | 30 · Sous-Tableau Contigu de Somme Maximale (Kadane) | [`30_difficile_sous_tableau_kadane.algo`](./30_difficile_sous_tableau_kadane.algo) | 6 |
+| 31 | 105 | Facile | 31 · Transformation d'un Entier par Pointeur | [`31_facile_ptr_transformer.algo`](./31_facile_ptr_transformer.algo) | 5 |
+| 32 | 106 | Facile | 32 · Produit Scalaire par Pointeurs sur Tableaux | [`32_facile_ptr_produit_scalaire.algo`](./32_facile_ptr_produit_scalaire.algo) | 4 |
+| 33 | 107 | Facile | 33 · Allocation Dynamique d'une Progression Arithmétique | [`33_facile_ptr_allouer_progression.algo`](./33_facile_ptr_allouer_progression.algo) | 5 |
+| 34 | 108 | Moyen | 34 · Recherche et Retour de Pointeur dans un Tableau | [`34_moyen_ptr_recherche_pointeur.algo`](./34_moyen_ptr_recherche_pointeur.algo) | 5 |
+| 35 | 109 | Moyen | 35 · Filtrage Dynamique des Entiers Pairs | [`35_moyen_ptr_filtrer_pairs_dynamique.algo`](./35_moyen_ptr_filtrer_pairs_dynamique.algo) | 5 |
+| 36 | 110 | Moyen | 36 · Longueur et Somme d'une Liste Chaînée | [`36_moyen_ptr_analyser_liste_chainee.algo`](./36_moyen_ptr_analyser_liste_chainee.algo) | 4 |
+| 37 | 111 | Difficile | 37 · Inversion sur Place d'une Liste Chaînée | [`37_difficile_ptr_inverser_liste_chainee.algo`](./37_difficile_ptr_inverser_liste_chainee.algo) | 5 |
+| 38 | 112 | Difficile | 38 · Partitionnement de Lomuto par Pointeurs | [`38_difficile_ptr_partition_lomuto.algo`](./38_difficile_ptr_partition_lomuto.algo) | 5 |
+| 39 | 113 | Difficile | 39 · Allocation Dynamique d'une Matrice Triangulaire de Pascal (`^^Entier`) | [`39_difficile_ptr_triangle_pascal_2d.algo`](./39_difficile_ptr_triangle_pascal_2d.algo) | 4 |
+| 40 | 114 | Facile | 40 · Comptage des Voyelles dans une Chaîne | [`40_facile_chaine_compter_voyelles.algo`](./40_facile_chaine_compter_voyelles.algo) | 5 |
+| 41 | 115 | Facile | 41 · Inversion d'une Chaîne de Caractères | [`41_facile_chaine_inverser.algo`](./41_facile_chaine_inverser.algo) | 5 |
+| 42 | 116 | Moyen | 42 · Vérification d'un Palindrome (Chaîne) | [`42_moyen_chaine_palindrome.algo`](./42_moyen_chaine_palindrome.algo) | 6 |
+| 43 | 117 | Moyen | 43 · Conversion d'une Chaîne en Majuscules | [`43_moyen_chaine_vers_majuscules.algo`](./43_moyen_chaine_vers_majuscules.algo) | 5 |
+| 44 | 118 | Difficile | 44 · Vérification d'Anagrammes en $O(|s_1| + |s_2|)$ | [`44_difficile_chaine_anagrammes.algo`](./44_difficile_chaine_anagrammes.algo) | 6 |
+| 45 | 119 | Difficile | 45 · Recherche de Première Occurrence d'un Motif | [`45_difficile_chaine_recherche_motif.algo`](./45_difficile_chaine_recherche_motif.algo) | 6 |

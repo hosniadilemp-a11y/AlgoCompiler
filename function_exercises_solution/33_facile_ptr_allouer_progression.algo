@@ -1,0 +1,35 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction CreerProgression(n : Entier, premier : Entier, pas : Entier) : ^Entier
+Var
+    p : ^Entier;
+    i : Entier;
+Debut
+    Si n <= 0 Alors
+        Retourner(NIL);
+    FinSi
+    p := Allouer(n * Taille(Entier));
+    Pour i := 0 a n - 1 Faire
+        (p + i)^ := premier + i * pas;
+    FinPour
+    Retourner(p);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCreerProgression;
+Var
+    n, premier, pas, i : Entier;
+    tab : ^Entier;
+Debut
+    Lire(n);
+    Lire(premier);
+    Lire(pas);
+    tab := CreerProgression(n, premier, pas);
+    Si tab = NIL Alors
+        Ecrire("VIDE");
+    Sinon
+        Pour i := 0 a n - 1 Faire
+            Ecrire(tab[i]);
+        FinPour
+        Liberer(tab);
+    FinSi
+Fin.

@@ -1,0 +1,47 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction FiltrerPairs(T : ^Entier, n : Entier, tailleOut : ^Entier) : ^Entier
+Var
+    i, j, m : Entier;
+    res : ^Entier;
+Debut
+    m := 0;
+    Pour i := 0 a n - 1 Faire
+        Si (T[i] Mod 2) = 0 Alors
+            m := m + 1;
+        FinSi
+    FinPour
+    tailleOut^ := m;
+    Si m = 0 Alors
+        Retourner(NIL);
+    FinSi
+    res := Allouer(m * Taille(Entier));
+    j := 0;
+    Pour i := 0 a n - 1 Faire
+        Si (T[i] Mod 2) = 0 Alors
+            res[j] := T[i];
+            j := j + 1;
+        FinSi
+    FinPour
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestFiltrerPairs;
+Var
+    T[100] : Entier;
+    n, m, i : Entier;
+    res : ^Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    res := FiltrerPairs(T, n, &m);
+    Ecrire(m);
+    Si res <> NIL Alors
+        Pour i := 0 a m - 1 Faire
+            Ecrire(res[i]);
+        FinPour
+        Liberer(res);
+    FinSi
+Fin.

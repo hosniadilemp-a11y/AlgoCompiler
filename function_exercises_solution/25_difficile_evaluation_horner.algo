@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction EvaluerHorner(C[50] : Entier, degre : Entier, x : Entier) : Entier
+Fonction EvaluerHorner(C : ^Entier, degre : Entier, x : Entier) : Entier
 Var
     i, res : Entier;
 Debut

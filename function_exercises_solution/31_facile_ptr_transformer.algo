@@ -1,0 +1,19 @@
+// === DEBUT ZONE EDITABLE ===
+Procedure Transformer(p : ^Entier, k : Entier)
+Var
+    v : Entier;
+Debut
+    v := p^ + k;
+    p^ := v * v;
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTransformer;
+Var
+    x, k : Entier;
+Debut
+    Lire(x);
+    Lire(k);
+    Transformer(&x, k);
+    Ecrire(x);
+Fin.

@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction IndiceMin(T[100] : Entier, indiceDebut : Entier, n : Entier) : Entier
+Fonction IndiceMin(T : ^Entier, indiceDebut : Entier, n : Entier) : Entier
 Var
     i, idxMin : Entier;
 Debut
@@ -12,7 +12,7 @@ Debut
     Retourner(idxMin);
 Fin;
 
-Procedure TrierSelection(T[100] : Entier, n : Entier)
+Procedure TrierSelection(T : ^Entier, n : Entier)
 Var
     i, m, tmp : Entier;
 Debut

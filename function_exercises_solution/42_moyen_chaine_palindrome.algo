@@ -1,0 +1,25 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction EstPalindromeChaine(s : Chaine) : Booleen
+Var
+    i, j : Entier;
+Debut
+    i := 0;
+    j := Longueur(s) - 1;
+    TantQue i < j Faire
+        Si s[i] <> s[j] Alors
+            Retourner(Faux);
+        FinSi
+        i := i + 1;
+        j := j - 1;
+    FinTantQue
+    Retourner(Vrai);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestEstPalindromeChaine;
+Var
+    s[105] : Chaine;
+Debut
+    Lire(s);
+    Ecrire(EstPalindromeChaine(s));
+Fin.

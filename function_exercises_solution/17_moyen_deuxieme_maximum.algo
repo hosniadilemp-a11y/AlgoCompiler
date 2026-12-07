@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction DeuxiemeMax(T[100] : Entier, n : Entier) : Entier
+Fonction DeuxiemeMax(T : ^Entier, n : Entier) : Entier
 Var
     i, max1, max2 : Entier;
 Debut

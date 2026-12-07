@@ -34,7 +34,7 @@
   "Boucle Pour": {
     "prefix": "pour",
     "body": [
-      "Pour ${1:i} := ${2:0} a ${3:N - 1} Faire",
+      "Pour ${1:i} := ${2:0} a ${3:n-1} Faire",
       "    ${0}",
       "FinPour"
     ],

@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction EstPalindrome(T[100] : Entier, n : Entier) : Booleen
+Fonction EstPalindrome(T : ^Entier, n : Entier) : Booleen
 Var
     i : Entier;
 Debut

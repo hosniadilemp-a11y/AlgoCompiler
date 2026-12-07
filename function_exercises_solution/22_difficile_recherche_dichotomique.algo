@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction RechercheDichotomique(T[100] : Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
+Fonction RechercheDichotomique(T : ^Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
 Var
     milieu : Entier;
 Debut

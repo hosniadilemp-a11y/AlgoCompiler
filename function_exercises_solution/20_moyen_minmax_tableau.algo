@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Procedure MinMaxTableau(T[100] : Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
+Procedure MinMaxTableau(T : ^Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
 Var
     i : Entier;
 Debut

@@ -1,0 +1,36 @@
+// === DEBUT ZONE EDITABLE ===
+Fonction CreerPascal(n : Entier) : ^^Entier
+Var
+    P : ^^Entier;
+    i, j : Entier;
+Debut
+    P := Allouer(n * Taille(^Entier));
+    Pour i := 0 a n - 1 Faire
+        P[i] := Allouer((i + 1) * Taille(Entier));
+        P[i][0] := 1;
+        P[i][i] := 1;
+        Pour j := 1 a i - 1 Faire
+            P[i][j] := P[i - 1][j - 1] + P[i - 1][j];
+        FinPour
+    FinPour
+    Retourner(P);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCreerPascal;
+Var
+    P : ^^Entier;
+    n, i, j : Entier;
+Debut
+    Lire(n);
+    P := CreerPascal(n);
+    Pour i := 0 a n - 1 Faire
+        Pour j := 0 a i Faire
+            Ecrire(P[i][j]);
+        FinPour
+    FinPour
+    Pour i := 0 a n - 1 Faire
+        Liberer(P[i]);
+    FinPour
+    Liberer(P);
+Fin.

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Verify, export solutions, and seed 30 French Functions & Procedures exercises.
+"""Verify, export solutions, and seed 45 French Functions & Procedures exercises.
 
-Creates:
-- 10 Easy, 10 Medium, 10 Hard exercises under topic='Functions'
+Creates / updates:
+- 15 Easy, 15 Medium, 15 Hard exercises under topic='Functions'
+  (including 9 pointer exercises & 6 string exercises, with T : ^Entier array calls)
 - Each template has explicit editable zone markers:
     // === DEBUT ZONE EDITABLE ===
     // === FIN ZONE EDITABLE ===
 - Every exercise's solution is assembled strictly inside that editable zone,
   compiled with `compile_algo`, and verified 100% against all test cases
   using `execute_code` BEFORE exporting or writing to the database.
-- Exports all 30 verified `.algo` solutions + README.md to `function_exercises_solution/`.
+- Exports all 45 verified `.algo` solutions + README.md to `function_exercises_solution/`.
 
 Usage:
     PYTHONPATH=src python3 scripts/seed_function_exercises.py
@@ -542,7 +543,7 @@ Fin;""",
         "difficulty": "Easy",
         "description": """### Somme d'un tableau via une fonction
 
-Écrivez une fonction `SommeTableau(T[100] : Entier, n : Entier) : Entier` qui reçoit un tableau $T$ et sa taille effective $n$, et retourne :
+Écrivez une fonction `SommeTableau(T : ^Entier, n : Entier) : Entier` qui reçoit un tableau $T$ et sa taille effective $n$, et retourne :
 
 $$S = \\sum_{i=0}^{n-1} T[i]$$
 
@@ -564,7 +565,7 @@ $$S = \\sum_{i=0}^{n-1} T[i]$$
 16
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction SommeTableau(T[100] : Entier, n : Entier) : Entier
+Fonction SommeTableau(T : ^Entier, n : Entier) : Entier
 Var
     i, s : Entier;
 Debut
@@ -584,7 +585,7 @@ Debut
     FinPour
     Ecrire(SommeTableau(T, n));
 Fin.""",
-        "editable_solution": """Fonction SommeTableau(T[100] : Entier, n : Entier) : Entier
+        "editable_solution": """Fonction SommeTableau(T : ^Entier, n : Entier) : Entier
 Var
     i, s : Entier;
 Debut
@@ -609,7 +610,7 @@ Fin;""",
         "difficulty": "Easy",
         "description": """### Comptage des éléments strictement positifs
 
-Écrivez une fonction `CompterPositifs(T[100] : Entier, n : Entier) : Entier` qui retourne le nombre d'éléments strictement positifs de $T$ :
+Écrivez une fonction `CompterPositifs(T : ^Entier, n : Entier) : Entier` qui retourne le nombre d'éléments strictement positifs de $T$ :
 
 $$C = |\\{i \\in \\{0, \\dots, n-1\\} \\mid T[i] > 0\\}|$$
 
@@ -631,7 +632,7 @@ $$C = |\\{i \\in \\{0, \\dots, n-1\\} \\mid T[i] > 0\\}|$$
 2
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction CompterPositifs(T[100] : Entier, n : Entier) : Entier
+Fonction CompterPositifs(T : ^Entier, n : Entier) : Entier
 Var
     i, cpt : Entier;
 Debut
@@ -651,7 +652,7 @@ Debut
     FinPour
     Ecrire(CompterPositifs(T, n));
 Fin.""",
-        "editable_solution": """Fonction CompterPositifs(T[100] : Entier, n : Entier) : Entier
+        "editable_solution": """Fonction CompterPositifs(T : ^Entier, n : Entier) : Entier
 Var
     i, cpt : Entier;
 Debut
@@ -986,7 +987,7 @@ Fin;""",
         "difficulty": "Medium",
         "description": """### Inversion d'un tableau en place via une procédure
 
-Écrivez une procédure `InverserTableau(T[100] : Entier, n : Entier)` qui inverse les éléments de $T$ en place :
+Écrivez une procédure `InverserTableau(T : ^Entier, n : Entier)` qui inverse les éléments de $T$ en place :
 
 $$\\forall i \\in \\{0, \\dots, \\lfloor n/2 \\rfloor - 1\\}, \\quad T[i] \\leftrightarrow T[n - 1 - i]$$
 
@@ -1008,7 +1009,7 @@ $$\\forall i \\in \\{0, \\dots, \\lfloor n/2 \\rfloor - 1\\}, \\quad T[i] \\left
 5 4 3 2 1
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Procedure InverserTableau(T[100] : Entier, n : Entier)
+Procedure InverserTableau(T : ^Entier, n : Entier)
 Var
     i, tmp : Entier;
 Debut
@@ -1031,7 +1032,7 @@ Debut
         Si i < n - 1 Alors Ecrire(" "); FinSi
     FinPour
 Fin.""",
-        "editable_solution": """Procedure InverserTableau(T[100] : Entier, n : Entier)
+        "editable_solution": """Procedure InverserTableau(T : ^Entier, n : Entier)
 Var
     i, tmp : Entier;
 Debut
@@ -1056,7 +1057,7 @@ Fin;""",
         "difficulty": "Medium",
         "description": """### Deuxième maximum strict d'un tableau
 
-Écrivez une fonction `DeuxiemeMax(T[100] : Entier, n : Entier) : Entier` qui retourne la **deuxième plus grande valeur distincte** dans $T$ (en supposant les valeurs $\\ge 0$, ou retourne `-1` s'il existe moins de deux valeurs distinctes) :
+Écrivez une fonction `DeuxiemeMax(T : ^Entier, n : Entier) : Entier` qui retourne la **deuxième plus grande valeur distincte** dans $T$ (en supposant les valeurs $\\ge 0$, ou retourne `-1` s'il existe moins de deux valeurs distinctes) :
 
 $$M_2 = \\max\\{T[i] \\mid T[i] < \\max_j T[j]\\}$$
 
@@ -1078,7 +1079,7 @@ $$M_2 = \\max\\{T[i] \\mid T[i] < \\max_j T[j]\\}$$
 23
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction DeuxiemeMax(T[100] : Entier, n : Entier) : Entier
+Fonction DeuxiemeMax(T : ^Entier, n : Entier) : Entier
 Var
     i, max1, max2 : Entier;
 Debut
@@ -1098,7 +1099,7 @@ Debut
     FinPour
     Ecrire(DeuxiemeMax(T, n));
 Fin.""",
-        "editable_solution": """Fonction DeuxiemeMax(T[100] : Entier, n : Entier) : Entier
+        "editable_solution": """Fonction DeuxiemeMax(T : ^Entier, n : Entier) : Entier
 Var
     i, max1, max2 : Entier;
 Debut
@@ -1131,7 +1132,7 @@ Fin;""",
         "difficulty": "Medium",
         "description": """### Tableau palindrome
 
-Écrivez une fonction `EstPalindrome(T[100] : Entier, n : Entier) : Booleen` qui vérifie si le tableau $T$ se lit de la même façon de gauche à droite et de droite à gauche :
+Écrivez une fonction `EstPalindrome(T : ^Entier, n : Entier) : Booleen` qui vérifie si le tableau $T$ se lit de la même façon de gauche à droite et de droite à gauche :
 
 $$\\forall i \\in \\{0, \\dots, \\lfloor n/2 \\rfloor - 1\\}, \\quad T[i] = T[n - 1 - i]$$
 
@@ -1153,7 +1154,7 @@ $$\\forall i \\in \\{0, \\dots, \\lfloor n/2 \\rfloor - 1\\}, \\quad T[i] = T[n 
 Vrai
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction EstPalindrome(T[100] : Entier, n : Entier) : Booleen
+Fonction EstPalindrome(T : ^Entier, n : Entier) : Booleen
 Var
     i : Entier;
 Debut
@@ -1177,7 +1178,7 @@ Debut
         Ecrire("Faux");
     FinSi
 Fin.""",
-        "editable_solution": """Fonction EstPalindrome(T[100] : Entier, n : Entier) : Booleen
+        "editable_solution": """Fonction EstPalindrome(T : ^Entier, n : Entier) : Booleen
 Var
     i : Entier;
 Debut
@@ -1262,7 +1263,7 @@ Fin;""",
         "difficulty": "Medium",
         "description": """### Retour multiple par pointeurs : $\\min$ et $\\max$
 
-Écrivez une procédure `MinMaxTableau(T[100] : Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)` qui détermine simultanément le minimum et le maximum des $n$ éléments de $T$ :
+Écrivez une procédure `MinMaxTableau(T : ^Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)` qui détermine simultanément le minimum et le maximum des $n$ éléments de $T$ :
 
 $$\\text{vmin}^\\wedge = \\min_{0 \\le i < n} T[i], \\qquad \\text{vmax}^\\wedge = \\max_{0 \\le i < n} T[i]$$
 
@@ -1284,7 +1285,7 @@ $$\\text{vmin}^\\wedge = \\min_{0 \\le i < n} T[i], \\qquad \\text{vmax}^\\wedge
 -3 29
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Procedure MinMaxTableau(T[100] : Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
+Procedure MinMaxTableau(T : ^Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
 Var
     i : Entier;
 Debut
@@ -1304,7 +1305,7 @@ Debut
     MinMaxTableau(T, n, &mn, &mx);
     Ecrire(mn, mx);
 Fin.""",
-        "editable_solution": """Procedure MinMaxTableau(T[100] : Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
+        "editable_solution": """Procedure MinMaxTableau(T : ^Entier, n : Entier, vmin : ^Entier, vmax : ^Entier)
 Var
     i : Entier;
 Debut
@@ -1404,7 +1405,7 @@ Fin;""",
         "difficulty": "Hard",
         "description": """### Recherche dichotomique récursive en $O(\\log n)$
 
-Écrivez une fonction **récursive** `RechercheDichotomique(T[100] : Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier` dans un tableau trié par ordre croissant.
+Écrivez une fonction **récursive** `RechercheDichotomique(T : ^Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier` dans un tableau trié par ordre croissant.
 
 À chaque étape, on examine le milieu :
 
@@ -1432,7 +1433,7 @@ Retournez l'indice $0 \\le i < n$ tel que $T[i] = \\text{cible}$, ou `-1` si `ci
 3
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction RechercheDichotomique(T[100] : Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
+Fonction RechercheDichotomique(T : ^Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
 Var
     milieu : Entier;
 Debut
@@ -1453,7 +1454,7 @@ Debut
     Lire(cible);
     Ecrire(RechercheDichotomique(T, 0, n - 1, cible));
 Fin.""",
-        "editable_solution": """Fonction RechercheDichotomique(T[100] : Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
+        "editable_solution": """Fonction RechercheDichotomique(T : ^Entier, gauche : Entier, droite : Entier, cible : Entier) : Entier
 Var
     milieu : Entier;
 Debut
@@ -1635,7 +1636,7 @@ Soit un polynôme de degré $d$ défini par ses coefficients $C[0], C[1], \\dots
 
 $$P(x) = \\sum_{i=0}^{d} C[i] x^i = C[0] + x\\Big(C[1] + x\\big(\\dots + x \\cdot C[d]\\big)\\Big)$$
 
-Écrivez une fonction `EvaluerHorner(C[50] : Entier, degre : Entier, x : Entier) : Entier` qui évalue $P(x)$ en $O(d)$ multiplications par la méthode de Horner.
+Écrivez une fonction `EvaluerHorner(C : ^Entier, degre : Entier, x : Entier) : Entier` qui évalue $P(x)$ en $O(d)$ multiplications par la méthode de Horner.
 
 #### Format d'entrée
 - Un entier `degre` ($0 \\le d \\le 20$)
@@ -1659,7 +1660,7 @@ $$P(x) = \\sum_{i=0}^{d} C[i] x^i = C[0] + x\\Big(C[1] + x\\big(\\dots + x \\cdo
 57
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction EvaluerHorner(C[50] : Entier, degre : Entier, x : Entier) : Entier
+Fonction EvaluerHorner(C : ^Entier, degre : Entier, x : Entier) : Entier
 Var
     i, res : Entier;
 Debut
@@ -1680,7 +1681,7 @@ Debut
     Lire(x);
     Ecrire(EvaluerHorner(C, d, x));
 Fin.""",
-        "editable_solution": """Fonction EvaluerHorner(C[50] : Entier, degre : Entier, x : Entier) : Entier
+        "editable_solution": """Fonction EvaluerHorner(C : ^Entier, degre : Entier, x : Entier) : Entier
 Var
     i, res : Entier;
 Debut
@@ -1708,8 +1709,8 @@ Fin;""",
         "description": """### Décomposition modulaire du tri par sélection
 
 Écrivez deux sous-programmes qui collaborent :
-1. `Fonction IndiceMin(T[100] : Entier, indiceDebut : Entier, n : Entier) : Entier` : retourne l'indice $m \\in [\\text{indiceDebut}, n-1]$ tel que $T[m] = \\min_{\\text{indiceDebut} \\le i < n} T[i]$.
-2. `Procedure TrierSelection(T[100] : Entier, n : Entier)` : trie $T[0..n-1]$ par ordre croissant en utilisant `IndiceMin`.
+1. `Fonction IndiceMin(T : ^Entier, indiceDebut : Entier, n : Entier) : Entier` : retourne l'indice $m \\in [\\text{indiceDebut}, n-1]$ tel que $T[m] = \\min_{\\text{indiceDebut} \\le i < n} T[i]$.
+2. `Procedure TrierSelection(T : ^Entier, n : Entier)` : trie $T[0..n-1]$ par ordre croissant en utilisant `IndiceMin`.
 
 #### Format d'entrée
 - Un entier $n$ ($1 \\le n \\le 100$)
@@ -1729,14 +1730,14 @@ Fin;""",
 10 13 14 29 37
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction IndiceMin(T[100] : Entier, indiceDebut : Entier, n : Entier) : Entier
+Fonction IndiceMin(T : ^Entier, indiceDebut : Entier, n : Entier) : Entier
 Var
     i, idxMin : Entier;
 Debut
     Retourner(indiceDebut);
 Fin;
 
-Procedure TrierSelection(T[100] : Entier, n : Entier)
+Procedure TrierSelection(T : ^Entier, n : Entier)
 Var
     i, m, tmp : Entier;
 Debut
@@ -1759,7 +1760,7 @@ Debut
         Si i < n - 1 Alors Ecrire(" "); FinSi
     FinPour
 Fin.""",
-        "editable_solution": """Fonction IndiceMin(T[100] : Entier, indiceDebut : Entier, n : Entier) : Entier
+        "editable_solution": """Fonction IndiceMin(T : ^Entier, indiceDebut : Entier, n : Entier) : Entier
 Var
     i, idxMin : Entier;
 Debut
@@ -1772,7 +1773,7 @@ Debut
     Retourner(idxMin);
 Fin;
 
-Procedure TrierSelection(T[100] : Entier, n : Entier)
+Procedure TrierSelection(T : ^Entier, n : Entier)
 Var
     i, m, tmp : Entier;
 Debut
@@ -1898,7 +1899,7 @@ Fin;""",
         "difficulty": "Hard",
         "description": """### Fusion (Merge) de deux tableaux triés
 
-Écrivez une procédure `FusionnerTries(A[100] : Entier, nA : Entier, B[100] : Entier, nB : Entier, R[200] : Entier)` qui fusionne deux tableaux triés $A[0..n_A-1]$ et $B[0..n_B-1]$ dans un unique tableau trié $R[0..n_A+n_B-1]$ en complexité linéaire $O(n_A + n_B)$ (technique des deux pointeurs).
+Écrivez une procédure `FusionnerTries(A : ^Entier, nA : Entier, B : ^Entier, nB : Entier, R : ^Entier)` qui fusionne deux tableaux triés $A[0..n_A-1]$ et $B[0..n_B-1]$ dans un unique tableau trié $R[0..n_A+n_B-1]$ en complexité linéaire $O(n_A + n_B)$ (technique des deux pointeurs).
 
 #### Format d'entrée
 - Un entier $n_A$ ($0 \\le n_A \\le 100$) suivi des $n_A$ éléments triés de $A$
@@ -1920,7 +1921,7 @@ Fin;""",
 1 2 3 4 6 7 9
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Procedure FusionnerTries(A[100] : Entier, nA : Entier, B[100] : Entier, nB : Entier, R[200] : Entier)
+Procedure FusionnerTries(A : ^Entier, nA : Entier, B : ^Entier, nB : Entier, R : ^Entier)
 Var
     i, j, k : Entier;
 Debut
@@ -1947,7 +1948,7 @@ Debut
         Si i < nA + nB - 1 Alors Ecrire(" "); FinSi
     FinPour
 Fin.""",
-        "editable_solution": """Procedure FusionnerTries(A[100] : Entier, nA : Entier, B[100] : Entier, nB : Entier, R[200] : Entier)
+        "editable_solution": """Procedure FusionnerTries(A : ^Entier, nA : Entier, B : ^Entier, nB : Entier, R : ^Entier)
 Var
     i, j, k : Entier;
 Debut
@@ -2056,7 +2057,7 @@ Fin;""",
         "difficulty": "Hard",
         "description": """### Algorithme de Kadane en $O(n)$
 
-Écrivez une fonction `SommeMaxSousTableau(T[100] : Entier, n : Entier) : Entier` qui calcule la somme maximale d'un sous-tableau contigu non vide de $T$ :
+Écrivez une fonction `SommeMaxSousTableau(T : ^Entier, n : Entier) : Entier` qui calcule la somme maximale d'un sous-tableau contigu non vide de $T$ :
 
 $$S_{\\max} = \\max_{0 \\le l \\le r < n} \\sum_{i=l}^{r} T[i]$$
 
@@ -2081,7 +2082,7 @@ $$dp_0 = T[0], \\qquad dp_i = \\max(T[i],\\; dp_{i-1} + T[i])$$
 6
 ```""",
         "template_code": """// === DEBUT ZONE EDITABLE ===
-Fonction SommeMaxSousTableau(T[100] : Entier, n : Entier) : Entier
+Fonction SommeMaxSousTableau(T : ^Entier, n : Entier) : Entier
 Var
     i, courant, meilleur : Entier;
 Debut
@@ -2101,7 +2102,7 @@ Debut
     FinPour
     Ecrire(SommeMaxSousTableau(T, n));
 Fin.""",
-        "editable_solution": """Fonction SommeMaxSousTableau(T[100] : Entier, n : Entier) : Entier
+        "editable_solution": """Fonction SommeMaxSousTableau(T : ^Entier, n : Entier) : Entier
 Var
     i, courant, meilleur : Entier;
 Debut
@@ -2126,6 +2127,1197 @@ Fin;""",
             ("5\n1 2 3 4 5\n", "15"),
             ("6\n5 -2 3 -1 2 -10\n", "7"),
             ("5\n-1 0 -2 0 -3\n", "0"),
+        ]),
+    },
+    # =========================================================================
+    # 9 NOUVEAUX EXERCICES SUR LES POINTEURS (3 Easy, 3 Medium, 3 Hard)
+    # =========================================================================
+    {
+        "filename": "31_facile_ptr_transformer.algo",
+        "title": "31 · Transformation d'un Entier par Pointeur",
+        "difficulty": "Easy",
+        "description": """### Modification en place par pointeur
+
+Écrivez une procédure `Transformer(p : ^Entier, k : Entier)` qui reçoit l'adresse `p` d'un entier et un décalage $k$, et remplace la valeur pointée par $(p^\\wedge + k)^2$ :
+
+$$p^\\wedge \\leftarrow \\left(p^\\wedge + k\\right)^2$$
+
+#### Format d'entrée
+- Deux entiers $x$ et $k$ ($-1000 \\le x, k \\le 1000$)
+
+#### Format de sortie
+- La nouvelle valeur de $x$ après appel de `Transformer(&x, k)`
+
+#### Exemple
+**Entrée**
+```
+3 2
+```
+**Sortie**
+```
+25
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Procedure Transformer(p : ^Entier, k : Entier)
+Debut
+    // Remplacer la valeur pointee par (p^ + k)^2
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTransformer;
+Var
+    x, k : Entier;
+Debut
+    Lire(x);
+    Lire(k);
+    Transformer(&x, k);
+    Ecrire(x);
+Fin.""",
+        "editable_solution": """Procedure Transformer(p : ^Entier, k : Entier)
+Var
+    v : Entier;
+Debut
+    v := p^ + k;
+    p^ := v * v;
+Fin;""",
+        "test_cases": _tcs([
+            ("3 2\n", "25"),
+            ("-5 5\n", "0"),
+            ("0 -4\n", "16"),
+            ("10 0\n", "100"),
+            ("-3 -7\n", "100"),
+        ]),
+    },
+    {
+        "filename": "32_facile_ptr_produit_scalaire.algo",
+        "title": "32 · Produit Scalaire par Pointeurs sur Tableaux",
+        "difficulty": "Easy",
+        "description": """### Arithmétique des pointeurs sur deux tableaux
+
+Deux vecteurs $A$ et $B$ de taille $n$ sont déclarés comme tableaux `A[100] : Entier` et `B[100] : Entier`, puis transmis par pointeur à une fonction :
+
+`Fonction ProduitScalaire(A : ^Entier, B : ^Entier, n : Entier) : Entier`
+
+Cette fonction doit calculer et retourner :
+
+$$\\langle A, B \\rangle = \\sum_{i=0}^{n-1} (A + i)^\\wedge \\cdot (B + i)^\\wedge$$
+
+#### Format d'entrée
+- Un entier $n$ ($1 \\le n \\le 100$)
+- Suivi des $n$ entiers de $A$, puis des $n$ entiers de $B$
+
+#### Format de sortie
+- Un entier égal au produit scalaire $\\langle A, B \\rangle$
+
+#### Exemple
+**Entrée**
+```
+3
+1 2 3
+4 5 6
+```
+**Sortie**
+```
+32
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction ProduitScalaire(A : ^Entier, B : ^Entier, n : Entier) : Entier
+Var
+    i, s : Entier;
+Debut
+    // Calculer la somme de (A + i)^ * (B + i)^
+    Retourner(0);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestProduitScalaire;
+Var
+    A[100], B[100] : Entier;
+    i, n : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(A[i]);
+    FinPour
+    Pour i := 0 a n - 1 Faire
+        Lire(B[i]);
+    FinPour
+    Ecrire(ProduitScalaire(A, B, n));
+Fin.""",
+        "editable_solution": """Fonction ProduitScalaire(A : ^Entier, B : ^Entier, n : Entier) : Entier
+Var
+    i, s : Entier;
+Debut
+    s := 0;
+    Pour i := 0 a n - 1 Faire
+        s := s + (A + i)^ * (B + i)^;
+    FinPour
+    Retourner(s);
+Fin;""",
+        "test_cases": _tcs([
+            ("3\n1 2 3\n4 5 6\n", "32"),
+            ("4\n-1 2 -3 4\n2 0 5 -1\n", "-21"),
+            ("1\n7\n-3\n", "-21"),
+            ("5\n0 0 0 0 0\n1 2 3 4 5\n", "0"),
+        ]),
+    },
+    {
+        "filename": "33_facile_ptr_allouer_progression.algo",
+        "title": "33 · Allocation Dynamique d'une Progression Arithmétique",
+        "difficulty": "Easy",
+        "description": """### Allocation dynamique retournée par une fonction
+
+Écrivez une fonction `CreerProgression(n : Entier, premier : Entier, pas : Entier) : ^Entier` qui alloue dynamiquement un bloc de $n$ entiers avec `Allouer(n * Taille(Entier))` (ou retourne `NIL` si $n \\le 0$) et le remplit avec les termes de la suite arithmétique :
+
+$$u_i = \\text{premier} + i \\cdot \\text{pas}, \\qquad 0 \\le i < n$$
+
+#### Format d'entrée
+- Trois entiers `n`, `premier`, `pas` ($0 \\le n \\le 100$)
+
+#### Format de sortie
+- Les $n$ entiers générés séparés par des espaces (ou `VIDE` si $n = 0$)
+
+#### Exemple
+**Entrée**
+```
+5 3 2
+```
+**Sortie**
+```
+3 5 7 9 11
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction CreerProgression(n : Entier, premier : Entier, pas : Entier) : ^Entier
+Var
+    p : ^Entier;
+    i : Entier;
+Debut
+    // Allouer n entiers et remplir u_i = premier + i * pas
+    Retourner(NIL);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCreerProgression;
+Var
+    n, premier, pas, i : Entier;
+    tab : ^Entier;
+Debut
+    Lire(n);
+    Lire(premier);
+    Lire(pas);
+    tab := CreerProgression(n, premier, pas);
+    Si tab = NIL Alors
+        Ecrire("VIDE");
+    Sinon
+        Pour i := 0 a n - 1 Faire
+            Ecrire(tab[i]);
+        FinPour
+        Liberer(tab);
+    FinSi
+Fin.""",
+        "editable_solution": """Fonction CreerProgression(n : Entier, premier : Entier, pas : Entier) : ^Entier
+Var
+    p : ^Entier;
+    i : Entier;
+Debut
+    Si n <= 0 Alors
+        Retourner(NIL);
+    FinSi
+    p := Allouer(n * Taille(Entier));
+    Pour i := 0 a n - 1 Faire
+        (p + i)^ := premier + i * pas;
+    FinPour
+    Retourner(p);
+Fin;""",
+        "test_cases": _tcs([
+            ("5 3 2\n", "3 5 7 9 11"),
+            ("4 10 -3\n", "10 7 4 1"),
+            ("1 42 7\n", "42"),
+            ("0 5 2\n", "VIDE"),
+            ("6 0 0\n", "0 0 0 0 0 0"),
+        ]),
+    },
+    {
+        "filename": "34_moyen_ptr_recherche_pointeur.algo",
+        "title": "34 · Recherche et Retour de Pointeur dans un Tableau",
+        "difficulty": "Medium",
+        "description": """### Retourner l'adresse d'un élément trouvé
+
+Écrivez une fonction `TrouverPointeur(T : ^Entier, n : Entier, cible : Entier) : ^Entier` qui parcourt le tableau $T[0..n-1]$ et retourne le pointeur $T + i$ vers la **première occurrence** de `cible`, ou `NIL` si `cible` est absente.
+
+Le programme principal calculera l'indice via `p - &T[0]` et doublera la valeur pointée par `p^ := p^ * 2` afin de vérifier que le pointeur pointe bien vers la case réelle de $T$.
+
+#### Format d'entrée
+- Un entier $n$ ($1 \\le n \\le 100$)
+- Suivi de $n$ entiers
+- Puis l'entier `cible`
+
+#### Format de sortie
+- `-1` si `cible` n'est pas trouvée ; sinon l'indice $i$ suivi du tableau modifié
+
+#### Exemple
+**Entrée**
+```
+4
+5 8 12 8
+8
+```
+**Sortie**
+```
+1 5 16 12 8
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction TrouverPointeur(T : ^Entier, n : Entier, cible : Entier) : ^Entier
+Var
+    i : Entier;
+Debut
+    // Retourner (T + i) pour la premiere occurrence ou NIL
+    Retourner(NIL);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTrouverPointeur;
+Var
+    T[100] : Entier;
+    n, i, cible, idx : Entier;
+    p : ^Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    Lire(cible);
+    p := TrouverPointeur(T, n, cible);
+    Si p = NIL Alors
+        Ecrire(-1);
+    Sinon
+        idx := p - &T[0];
+        p^ := p^ * 2;
+        Ecrire(idx);
+        Pour i := 0 a n - 1 Faire
+            Ecrire(T[i]);
+        FinPour
+    FinSi
+Fin.""",
+        "editable_solution": """Fonction TrouverPointeur(T : ^Entier, n : Entier, cible : Entier) : ^Entier
+Var
+    i : Entier;
+Debut
+    Pour i := 0 a n - 1 Faire
+        Si (T + i)^ = cible Alors
+            Retourner(T + i);
+        FinSi
+    FinPour
+    Retourner(NIL);
+Fin;""",
+        "test_cases": _tcs([
+            ("4\n5 8 12 8\n8\n", "1 5 16 12 8"),
+            ("3\n1 2 3\n9\n", "-1"),
+            ("5\n7 3 9 2 4\n7\n", "0 14 3 9 2 4"),
+            ("4\n-1 -5 0 3\n3\n", "3 -1 -5 0 6"),
+            ("1\n10\n10\n", "0 20"),
+        ]),
+    },
+    {
+        "filename": "35_moyen_ptr_filtrer_pairs_dynamique.algo",
+        "title": "35 · Filtrage Dynamique des Entiers Pairs",
+        "difficulty": "Medium",
+        "description": """### Tableau dynamique exact et paramètre de taille par pointeur
+
+Écrivez une fonction :
+
+`Fonction FiltrerPairs(T : ^Entier, n : Entier, tailleOut : ^Entier) : ^Entier`
+
+qui compte le nombre $m$ d'entiers pairs dans $T[0..n-1]$ (c'est-à-dire $T[i] \\bmod 2 = 0$), écrit `tailleOut^ := m`, puis :
+- retourne `NIL` si $m = 0$ ;
+- sinon alloue dynamiquement exactement $m$ entiers via `Allouer(m * Taille(Entier))` et y recopie les entiers pairs dans leur ordre d'apparition.
+
+#### Format d'entrée
+- Un entier $n$ ($0 \\le n \\le 100$)
+- Suivi de $n$ entiers
+
+#### Format de sortie
+- L'entier $m$, suivi des $m$ entiers pairs filtrés
+
+#### Exemple
+**Entrée**
+```
+6
+3 4 7 8 0 -2
+```
+**Sortie**
+```
+4 4 8 0 -2
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction FiltrerPairs(T : ^Entier, n : Entier, tailleOut : ^Entier) : ^Entier
+Var
+    i, j, m : Entier;
+    res : ^Entier;
+Debut
+    // Compter les pairs, ecrire tailleOut^, allouer m entiers si m > 0
+    tailleOut^ := 0;
+    Retourner(NIL);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestFiltrerPairs;
+Var
+    T[100] : Entier;
+    n, m, i : Entier;
+    res : ^Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    res := FiltrerPairs(T, n, &m);
+    Ecrire(m);
+    Si res <> NIL Alors
+        Pour i := 0 a m - 1 Faire
+            Ecrire(res[i]);
+        FinPour
+        Liberer(res);
+    FinSi
+Fin.""",
+        "editable_solution": """Fonction FiltrerPairs(T : ^Entier, n : Entier, tailleOut : ^Entier) : ^Entier
+Var
+    i, j, m : Entier;
+    res : ^Entier;
+Debut
+    m := 0;
+    Pour i := 0 a n - 1 Faire
+        Si (T[i] Mod 2) = 0 Alors
+            m := m + 1;
+        FinSi
+    FinPour
+    tailleOut^ := m;
+    Si m = 0 Alors
+        Retourner(NIL);
+    FinSi
+    res := Allouer(m * Taille(Entier));
+    j := 0;
+    Pour i := 0 a n - 1 Faire
+        Si (T[i] Mod 2) = 0 Alors
+            res[j] := T[i];
+            j := j + 1;
+        FinSi
+    FinPour
+    Retourner(res);
+Fin;""",
+        "test_cases": _tcs([
+            ("6\n3 4 7 8 0 -2\n", "4 4 8 0 -2"),
+            ("4\n1 3 5 7\n", "0"),
+            ("3\n2 4 6\n", "3 2 4 6"),
+            ("0\n", "0"),
+            ("5\n-4 -3 -2 -1 0\n", "3 -4 -2 0"),
+        ]),
+    },
+    {
+        "filename": "36_moyen_ptr_analyser_liste_chainee.algo",
+        "title": "36 · Longueur et Somme d'une Liste Chaînée",
+        "difficulty": "Medium",
+        "description": """### Parcours d'une liste chaînée dynamique avec pointeurs
+
+On dispose de l'enregistrement déjà déclaré :
+
+```algo
+Type Noeud = Enregistrement
+    val : Entier;
+    suiv : ^Noeud;
+Fin;
+```
+
+Écrivez une procédure `AnalyserListe(tete : ^Noeud, nb : ^Entier, somme : ^Entier)` qui parcourt la liste chaînée à partir de `tete` jusqu'à `NIL` et affecte à :
+- `nb^` le nombre de nœuds $L$,
+- `somme^` la somme $\\sum_{k=1}^{L} \\text{val}_k$ (ou $0$ si la liste est vide).
+
+#### Format d'entrée
+- Un entier $n$ ($0 \\le n \\le 100$)
+- Suivi de $n$ entiers insérés dans la liste chaînée
+
+#### Format de sortie
+- Deux entiers : `nb` et `somme`
+
+#### Exemple
+**Entrée**
+```
+4
+10 -3 5 8
+```
+**Sortie**
+```
+4 20
+```""",
+        "template_code": """Type Noeud = Enregistrement
+    val : Entier;
+    suiv : ^Noeud;
+Fin;
+
+// === DEBUT ZONE EDITABLE ===
+Procedure AnalyserListe(tete : ^Noeud, nb : ^Entier, somme : ^Entier)
+Var
+    cur : ^Noeud;
+Debut
+    // Parcourir la liste via cur := cur->suiv et remplir nb^ et somme^
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestAnalyserListe;
+Var
+    n, i, v, nb, s : Entier;
+    tete, queue, nouv, tmp : ^Noeud;
+Debut
+    Lire(n);
+    tete := NIL;
+    queue := NIL;
+    Pour i := 0 a n - 1 Faire
+        Lire(v);
+        nouv := Allouer(Taille(Noeud));
+        nouv->val := v;
+        nouv->suiv := NIL;
+        Si tete = NIL Alors
+            tete := nouv;
+            queue := nouv;
+        Sinon
+            queue->suiv := nouv;
+            queue := nouv;
+        FinSi
+    FinPour
+    AnalyserListe(tete, &nb, &s);
+    Ecrire(nb, s);
+    TantQue tete <> NIL Faire
+        tmp := tete->suiv;
+        Liberer(tete);
+        tete := tmp;
+    FinTantQue
+Fin.""",
+        "editable_solution": """Procedure AnalyserListe(tete : ^Noeud, nb : ^Entier, somme : ^Entier)
+Var
+    cur : ^Noeud;
+Debut
+    nb^ := 0;
+    somme^ := 0;
+    cur := tete;
+    TantQue cur <> NIL Faire
+        nb^ := nb^ + 1;
+        somme^ := somme^ + cur->val;
+        cur := cur->suiv;
+    FinTantQue
+Fin;""",
+        "test_cases": _tcs([
+            ("4\n10 -3 5 8\n", "4 20"),
+            ("0\n", "0 0"),
+            ("1\n-42\n", "1 -42"),
+            ("5\n1 2 3 4 5\n", "5 15"),
+        ]),
+    },
+    {
+        "filename": "37_difficile_ptr_inverser_liste_chainee.algo",
+        "title": "37 · Inversion sur Place d'une Liste Chaînée",
+        "difficulty": "Hard",
+        "description": """### Retournement des pointeurs d'une liste chaînée en $O(n)$
+
+On donne la structure de nœud `Noeud` (`val : Entier; suiv : ^Noeud;`). Écrivez une fonction :
+
+`Fonction InverserListe(tete : ^Noeud) : ^Noeud`
+
+qui inverse l'ordre des nœuds **sur place** en réorientant uniquement les pointeurs `suiv` en complexité temps $O(n)$ et espace auxiliaire $O(1)$, puis retourne le pointeur vers la nouvelle tête.
+
+#### Format d'entrée
+- Un entier $n$ ($0 \\le n \\le 100$)
+- Suivi des $n$ valeurs de la liste
+
+#### Format de sortie
+- Les valeurs de la liste inversée (ou `VIDE` si $n = 0$)
+
+#### Exemple
+**Entrée**
+```
+4
+1 2 3 4
+```
+**Sortie**
+```
+4 3 2 1
+```""",
+        "template_code": """Type Noeud = Enregistrement
+    val : Entier;
+    suiv : ^Noeud;
+Fin;
+
+// === DEBUT ZONE EDITABLE ===
+Fonction InverserListe(tete : ^Noeud) : ^Noeud
+Var
+    prec, courant, suivant : ^Noeud;
+Debut
+    // Inverser les liens suiv en place et retourner la nouvelle tete
+    Retourner(tete);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestInverserListe;
+Var
+    n, i, v : Entier;
+    tete, queue, nouv, cur, tmp : ^Noeud;
+Debut
+    Lire(n);
+    tete := NIL;
+    queue := NIL;
+    Pour i := 0 a n - 1 Faire
+        Lire(v);
+        nouv := Allouer(Taille(Noeud));
+        nouv->val := v;
+        nouv->suiv := NIL;
+        Si tete = NIL Alors
+            tete := nouv;
+            queue := nouv;
+        Sinon
+            queue->suiv := nouv;
+            queue := nouv;
+        FinSi
+    FinPour
+    tete := InverserListe(tete);
+    Si tete = NIL Alors
+        Ecrire("VIDE");
+    Sinon
+        cur := tete;
+        TantQue cur <> NIL Faire
+            Ecrire(cur->val);
+            cur := cur->suiv;
+        FinTantQue
+        TantQue tete <> NIL Faire
+            tmp := tete->suiv;
+            Liberer(tete);
+            tete := tmp;
+        FinTantQue
+    FinSi
+Fin.""",
+        "editable_solution": """Fonction InverserListe(tete : ^Noeud) : ^Noeud
+Var
+    prec, courant, suivant : ^Noeud;
+Debut
+    prec := NIL;
+    courant := tete;
+    TantQue courant <> NIL Faire
+        suivant := courant->suiv;
+        courant->suiv := prec;
+        prec := courant;
+        courant := suivant;
+    FinTantQue
+    Retourner(prec);
+Fin;""",
+        "test_cases": _tcs([
+            ("4\n1 2 3 4\n", "4 3 2 1"),
+            ("0\n", "VIDE"),
+            ("1\n99\n", "99"),
+            ("5\n10 20 30 40 50\n", "50 40 30 20 10"),
+            ("2\n7 3\n", "3 7"),
+        ]),
+    },
+    {
+        "filename": "38_difficile_ptr_partition_lomuto.algo",
+        "title": "38 · Partitionnement de Lomuto par Pointeurs",
+        "difficulty": "Hard",
+        "description": """### Partitionnement de Quicksort sur place par pointeurs
+
+Écrivez une fonction `Partitionner(T : ^Entier, n : Entier) : Entier` qui prend un tableau $T[0..n-1]$ ($n \\ge 1$) via son pointeur `T : ^Entier` et applique le **partitionnement de Lomuto** avec pour pivot le dernier élément $\\text{pivot} = (T + n - 1)^\\wedge$ :
+
+1. Tous les éléments d'indice $k < p_{\\text{idx}}$ vérifient $T[k] \\le \\text{pivot}$.
+2. Le pivot est placé à l'indice $p_{\\text{idx}}$.
+3. Tous les éléments d'indice $k > p_{\\text{idx}}$ vérifient $T[k] > \\text{pivot}$.
+4. La fonction retourne l'indice final $p_{\\text{idx}}$ du pivot.
+
+*(Utilisez un sous-programme d'échange par pointeurs ou l'arithmétique `(T + i)^`.)*
+
+#### Format d'entrée
+- Un entier $n$ ($1 \\le n \\le 100$)
+- Suivi de $n$ entiers
+
+#### Format de sortie
+- L'indice final du pivot, suivi des $n$ éléments de $T$ partitionnés
+
+#### Exemple
+**Entrée**
+```
+6
+9 3 7 1 8 5
+```
+**Sortie**
+```
+2 3 1 5 9 8 7
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction Partitionner(T : ^Entier, n : Entier) : Entier
+Var
+    pivot, i, j, tmp : Entier;
+Debut
+    // Partitionnement de Lomuto avec pivot = (T + n - 1)^
+    Retourner(0);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestPartitionner;
+Var
+    T[100] : Entier;
+    n, i, p : Entier;
+Debut
+    Lire(n);
+    Pour i := 0 a n - 1 Faire
+        Lire(T[i]);
+    FinPour
+    p := Partitionner(T, n);
+    Ecrire(p);
+    Pour i := 0 a n - 1 Faire
+        Ecrire(T[i]);
+    FinPour
+Fin.""",
+        "editable_solution": """Procedure EchangerPtr(a : ^Entier, b : ^Entier)
+Var
+    tmp : Entier;
+Debut
+    tmp := a^;
+    a^ := b^;
+    b^ := tmp;
+Fin;
+
+Fonction Partitionner(T : ^Entier, n : Entier) : Entier
+Var
+    pivot, i, j : Entier;
+Debut
+    pivot := (T + n - 1)^;
+    i := 0;
+    Pour j := 0 a n - 2 Faire
+        Si (T + j)^ <= pivot Alors
+            EchangerPtr(T + i, T + j);
+            i := i + 1;
+        FinSi
+    FinPour
+    EchangerPtr(T + i, T + n - 1);
+    Retourner(i);
+Fin;""",
+        "test_cases": _tcs([
+            ("6\n9 3 7 1 8 5\n", "2 3 1 5 9 8 7"),
+            ("5\n1 2 3 4 5\n", "4 1 2 3 4 5"),
+            ("5\n5 4 3 2 1\n", "0 1 4 3 2 5"),
+            ("1\n42\n", "0 42"),
+            ("4\n5 5 5 5\n", "3 5 5 5 5"),
+        ]),
+    },
+    {
+        "filename": "39_difficile_ptr_triangle_pascal_2d.algo",
+        "title": "39 · Allocation Dynamique d'une Matrice Triangulaire de Pascal (`^^Entier`)",
+        "difficulty": "Hard",
+        "description": """### Double pointeur et allocation dynamique 2D en escalier
+
+Écrivez une fonction `CreerPascal(n : Entier) : ^^Entier` qui alloue dynamiquement une matrice triangulaire inférieure de $n$ lignes contenant le triangle de Pascal :
+
+$$P[i][0] = P[i][i] = 1, \\qquad P[i][j] = P[i-1][j-1] + P[i-1][j] \\quad (1 \\le j < i)$$
+
+- Allouez d'abord le tableau de pointeurs : `P := Allouer(n * Taille(^Entier));`
+- Pour chaque ligne $i \\in [0, n - 1]$, allouez exactement $i + 1$ entiers : `P[i] := Allouer((i + 1) * Taille(Entier));`
+
+#### Format d'entrée
+- Un entier $n$ ($1 \\le n \\le 15$)
+
+#### Format de sortie
+- Les coefficients du triangle de Pascal ligne par ligne
+
+#### Exemple
+**Entrée**
+```
+4
+```
+**Sortie**
+```
+1 1 1 1 2 1 1 3 3 1
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction CreerPascal(n : Entier) : ^^Entier
+Var
+    P : ^^Entier;
+    i, j : Entier;
+Debut
+    // Allouer P (^^Entier) puis chaque ligne P[i] de taille (i + 1)
+    Retourner(NIL);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCreerPascal;
+Var
+    P : ^^Entier;
+    n, i, j : Entier;
+Debut
+    Lire(n);
+    P := CreerPascal(n);
+    Pour i := 0 a n - 1 Faire
+        Pour j := 0 a i Faire
+            Ecrire(P[i][j]);
+        FinPour
+    FinPour
+    Pour i := 0 a n - 1 Faire
+        Liberer(P[i]);
+    FinPour
+    Liberer(P);
+Fin.""",
+        "editable_solution": """Fonction CreerPascal(n : Entier) : ^^Entier
+Var
+    P : ^^Entier;
+    i, j : Entier;
+Debut
+    P := Allouer(n * Taille(^Entier));
+    Pour i := 0 a n - 1 Faire
+        P[i] := Allouer((i + 1) * Taille(Entier));
+        P[i][0] := 1;
+        P[i][i] := 1;
+        Pour j := 1 a i - 1 Faire
+            P[i][j] := P[i - 1][j - 1] + P[i - 1][j];
+        FinPour
+    FinPour
+    Retourner(P);
+Fin;""",
+        "test_cases": _tcs([
+            ("4\n", "1 1 1 1 2 1 1 3 3 1"),
+            ("1\n", "1"),
+            ("2\n", "1 1 1"),
+            ("5\n", "1 1 1 1 2 1 1 3 3 1 1 4 6 4 1"),
+        ]),
+    },
+    # =========================================================================
+    # 6 NOUVEAUX EXERCICES SUR LES CHAINES DE CARACTERES (2 Easy, 2 Medium, 2 Hard)
+    # =========================================================================
+    {
+        "filename": "40_facile_chaine_compter_voyelles.algo",
+        "title": "40 · Comptage des Voyelles dans une Chaîne",
+        "difficulty": "Easy",
+        "description": """### Parcours d'une chaîne de caractères
+
+Écrivez une fonction `CompterVoyelles(s : Chaine) : Entier` qui retourne le nombre de voyelles dans la chaîne $s$, en comptant aussi bien les minuscules (`a, e, i, o, u, y`) que les majuscules (`A, E, I, O, U, Y`) :
+
+$$\\left|\\{ i \\in [0, |s|-1] : s[i] \\in \\{a, e, i, o, u, y, A, E, I, O, U, Y\\} \\}\\right|$$
+
+#### Format d'entrée
+- Un mot `s` sans espaces ($1 \\le |s| \\le 100$)
+
+#### Format de sortie
+- Le nombre total de voyelles dans `s`
+
+#### Exemple
+**Entrée**
+```
+Algorithme
+```
+**Sortie**
+```
+4
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction CompterVoyelles(s : Chaine) : Entier
+Var
+    i, n, nb : Entier;
+    c : Caractere;
+Debut
+    // Compter les voyelles (a, e, i, o, u, y) majuscules et minuscules
+    Retourner(0);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestCompterVoyelles;
+Var
+    s[100] : Chaine;
+Debut
+    Lire(s);
+    Ecrire(CompterVoyelles(s));
+Fin.""",
+        "editable_solution": """Fonction CompterVoyelles(s : Chaine) : Entier
+Var
+    i, n, nb : Entier;
+    c : Caractere;
+Debut
+    n := Longueur(s);
+    nb := 0;
+    Pour i := 0 a n - 1 Faire
+        c := s[i];
+        Si (c = 'a') Ou (c = 'e') Ou (c = 'i') Ou (c = 'o') Ou (c = 'u') Ou (c = 'y') Ou
+           (c = 'A') Ou (c = 'E') Ou (c = 'I') Ou (c = 'O') Ou (c = 'U') Ou (c = 'Y') Alors
+            nb := nb + 1;
+        FinSi
+    FinPour
+    Retourner(nb);
+Fin;""",
+        "test_cases": _tcs([
+            ("Algorithme\n", "4"),
+            ("bcdfgh\n", "0"),
+            ("AEIOUY\n", "6"),
+            ("Bonjour\n", "3"),
+            ("rhythm\n", "1"),
+        ]),
+    },
+    {
+        "filename": "41_facile_chaine_inverser.algo",
+        "title": "41 · Inversion d'une Chaîne de Caractères",
+        "difficulty": "Easy",
+        "description": """### Retourner une chaîne inversée
+
+Écrivez une fonction `InverserChaine(s : Chaine) : Chaine` qui construit et retourne la chaîne miroir $s^R$ définie par :
+
+$$s^R[i] = s[|s| - 1 - i] \\quad \\text{pour tout } 0 \\le i < |s|$$
+
+*(Pensez à terminer la chaîne résultat locale par le marqueur de fin `'#0'` à l'indice $|s|$ : `res[n] := '#0';`.)*
+
+#### Format d'entrée
+- Un mot `s` sans espaces ($1 \\le |s| \\le 100$)
+
+#### Format de sortie
+- La chaîne inversée $s^R$
+
+#### Exemple
+**Entrée**
+```
+AlgoCompiler
+```
+**Sortie**
+```
+relipmoCoglA
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction InverserChaine(s : Chaine) : Chaine
+Var
+    res[105] : Chaine;
+    i, n : Entier;
+Debut
+    // Construire l'inverse dans res et terminer avec res[n] := '#0'
+    res := "";
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestInverserChaine;
+Var
+    s[105], inv[105] : Chaine;
+Debut
+    Lire(s);
+    inv := InverserChaine(s);
+    Ecrire(inv);
+Fin.""",
+        "editable_solution": """Fonction InverserChaine(s : Chaine) : Chaine
+Var
+    res[105] : Chaine;
+    i, n : Entier;
+Debut
+    n := Longueur(s);
+    Pour i := 0 a n - 1 Faire
+        res[i] := s[n - 1 - i];
+    FinPour
+    res[n] := '#0';
+    Retourner(res);
+Fin;""",
+        "test_cases": _tcs([
+            ("AlgoCompiler\n", "relipmoCoglA"),
+            ("a\n", "a"),
+            ("radar\n", "radar"),
+            ("12345\n", "54321"),
+            ("ab\n", "ba"),
+        ]),
+    },
+    {
+        "filename": "42_moyen_chaine_palindrome.algo",
+        "title": "42 · Vérification d'un Palindrome (Chaîne)",
+        "difficulty": "Medium",
+        "description": """### Symétrie d'une chaîne de caractères
+
+Écrivez une fonction `EstPalindromeChaine(s : Chaine) : Booleen` qui vérifie si la chaîne $s$ est un palindrome :
+
+$$\\forall i \\in \\left[0,\\; \\left\\lfloor \\frac{|s|}{2} \\right\\rfloor - 1\\right], \\qquad s[i] = s[|s| - 1 - i]$$
+
+#### Format d'entrée
+- Un mot `s` sans espaces ($1 \\le |s| \\le 100$)
+
+#### Format de sortie
+- `Vrai` si `s` est un palindrome, `Faux` sinon
+
+#### Exemple
+**Entrée**
+```
+kayak
+```
+**Sortie**
+```
+Vrai
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction EstPalindromeChaine(s : Chaine) : Booleen
+Var
+    i, j : Entier;
+Debut
+    // Verifier si s se lit identiquement dans les deux sens
+    Retourner(Faux);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestEstPalindromeChaine;
+Var
+    s[105] : Chaine;
+Debut
+    Lire(s);
+    Ecrire(EstPalindromeChaine(s));
+Fin.""",
+        "editable_solution": """Fonction EstPalindromeChaine(s : Chaine) : Booleen
+Var
+    i, j : Entier;
+Debut
+    i := 0;
+    j := Longueur(s) - 1;
+    TantQue i < j Faire
+        Si s[i] <> s[j] Alors
+            Retourner(Faux);
+        FinSi
+        i := i + 1;
+        j := j - 1;
+    FinTantQue
+    Retourner(Vrai);
+Fin;""",
+        "test_cases": _tcs([
+            ("kayak\n", "Vrai"),
+            ("bonjour\n", "Faux"),
+            ("x\n", "Vrai"),
+            ("abba\n", "Vrai"),
+            ("abca\n", "Faux"),
+            ("ressasser\n", "Vrai"),
+        ]),
+    },
+    {
+        "filename": "43_moyen_chaine_vers_majuscules.algo",
+        "title": "43 · Conversion d'une Chaîne en Majuscules",
+        "difficulty": "Medium",
+        "description": """### Transformation caractère par caractère via code ASCII
+
+Écrivez une fonction `VersMajuscules(s : Chaine) : Chaine` qui convertit toutes les lettres minuscules `'a'..'z'` de $s$ en majuscules `'A'..'Z'` et conserve inchangés tous les autres caractères (majuscules, chiffres, tirets, etc.) :
+
+$$\\text{indice}(c) = \\text{ASCII}(c) - \\text{ASCII}(\\text{'a'}) \\in [0, 25]$$
+
+#### Format d'entrée
+- Un mot `s` sans espaces ($1 \\le |s| \\le 100$)
+
+#### Format de sortie
+- La chaîne transformée en majuscules
+
+#### Exemple
+**Entrée**
+```
+Algo_2026-fr
+```
+**Sortie**
+```
+ALGO_2026-FR
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction VersMajuscules(s : Chaine) : Chaine
+Var
+    res[105], maj[30] : Chaine;
+    i, n, pos : Entier;
+    c : Caractere;
+Debut
+    // Convertir 'a'..'z' en 'A'..'Z' et conserver le reste
+    res := "";
+    Retourner(res);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestVersMajuscules;
+Var
+    s[105], res[105] : Chaine;
+Debut
+    Lire(s);
+    res := VersMajuscules(s);
+    Ecrire(res);
+Fin.""",
+        "editable_solution": """Fonction VersMajuscules(s : Chaine) : Chaine
+Var
+    res[105], maj[30] : Chaine;
+    i, n, pos : Entier;
+    c : Caractere;
+Debut
+    maj := "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    n := Longueur(s);
+    Pour i := 0 a n - 1 Faire
+        c := s[i];
+        Si (c >= 'a') Et (c <= 'z') Alors
+            pos := ASCII(c) - ASCII('a');
+            res[i] := maj[pos];
+        Sinon
+            res[i] := c;
+        FinSi
+    FinPour
+    res[n] := '#0';
+    Retourner(res);
+Fin;""",
+        "test_cases": _tcs([
+            ("Algo_2026-fr\n", "ALGO_2026-FR"),
+            ("bonjour\n", "BONJOUR"),
+            ("DEJA_MAJ\n", "DEJA_MAJ"),
+            ("a1b2c3z\n", "A1B2C3Z"),
+            ("12345\n", "12345"),
+        ]),
+    },
+    {
+        "filename": "44_difficile_chaine_anagrammes.algo",
+        "title": "44 · Vérification d'Anagrammes en $O(|s_1| + |s_2|)$",
+        "difficulty": "Hard",
+        "description": """### Comptage de fréquences sur l'alphabet
+
+Deux chaînes $s_1$ et $s_2$ composées de lettres minuscules `'a'..'z'` sont des **anagrammes** si et seulement si chaque lettre $c \\in \\{'a', \\dots, 'z'\\}$ apparaît exactement le même nombre de fois dans $s_1$ et $s_2$ :
+
+$$\\forall c \\in \\{'a',\\dots,'z'\\}, \\qquad \\text{occ}_{s_1}(c) - \\text{occ}_{s_2}(c) = 0$$
+
+Écrivez une fonction `SontAnagrammes(s1 : Chaine, s2 : Chaine) : Booleen` utilisant un tableau de 26 compteurs en temps linéaire $O(|s_1| + |s_2|)$.
+
+#### Format d'entrée
+- Deux mots `s1` et `s2` en minuscules ($1 \\le |s_1|, |s_2| \\le 100$)
+
+#### Format de sortie
+- `Vrai` si `s1` et `s2` sont anagrammes, `Faux` sinon
+
+#### Exemple
+**Entrée**
+```
+ecoute couteau
+```
+**Sortie**
+```
+Faux
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction SontAnagrammes(s1 : Chaine, s2 : Chaine) : Booleen
+Var
+    freq[26] : Entier;
+    i, n, idx : Entier;
+Debut
+    // Comparer les longueurs puis utiliser un tableau de 26 frequences
+    Retourner(Faux);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestSontAnagrammes;
+Var
+    s1[105], s2[105] : Chaine;
+Debut
+    Lire(s1);
+    Lire(s2);
+    Ecrire(SontAnagrammes(s1, s2));
+Fin.""",
+        "editable_solution": """Fonction SontAnagrammes(s1 : Chaine, s2 : Chaine) : Booleen
+Var
+    freq[26] : Entier;
+    i, n, idx : Entier;
+Debut
+    n := Longueur(s1);
+    Si n <> Longueur(s2) Alors
+        Retourner(Faux);
+    FinSi
+    Pour i := 0 a 25 Faire
+        freq[i] := 0;
+    FinPour
+    Pour i := 0 a n - 1 Faire
+        idx := ASCII(s1[i]) - ASCII('a');
+        freq[idx] := freq[idx] + 1;
+        idx := ASCII(s2[i]) - ASCII('a');
+        freq[idx] := freq[idx] - 1;
+    FinPour
+    Pour i := 0 a 25 Faire
+        Si freq[i] <> 0 Alors
+            Retourner(Faux);
+        FinSi
+    FinPour
+    Retourner(Vrai);
+Fin;""",
+        "test_cases": _tcs([
+            ("ecoute couteau\n", "Faux"),
+            ("algorithme logarithm\n", "Faux"),
+            ("chien niche\n", "Vrai"),
+            ("aab aba\n", "Vrai"),
+            ("aab abb\n", "Faux"),
+            ("listen silent\n", "Vrai"),
+        ]),
+    },
+    {
+        "filename": "45_difficile_chaine_recherche_motif.algo",
+        "title": "45 · Recherche de Première Occurrence d'un Motif",
+        "difficulty": "Hard",
+        "description": """### Recherche d'une sous-chaîne sans fonction intégrée de recherche
+
+Écrivez une fonction `TrouverMotif(texte : Chaine, motif : Chaine) : Entier` qui retourne le plus petit indice $p \\in [0,\\; |\\text{texte}| - |\\text{motif}|]$ tel que :
+
+$$\\forall j \\in [0,\\; |\\text{motif}| - 1], \\qquad \\text{texte}[p + j] = \\text{motif}[j]$$
+
+Si le motif n'apparaît pas dans `texte` (en particulier si $|\\text{motif}| > |\\text{texte}|$), la fonction retourne `-1`.
+
+#### Format d'entrée
+- Deux mots `texte` et `motif` sans espaces ($1 \\le |\\text{texte}|, |\\text{motif}| \\le 100$)
+
+#### Format de sortie
+- Le plus petit indice $p$, ou `-1`
+
+#### Exemple
+**Entrée**
+```
+abracadabra cada
+```
+**Sortie**
+```
+4
+```""",
+        "template_code": """// === DEBUT ZONE EDITABLE ===
+Fonction TrouverMotif(texte : Chaine, motif : Chaine) : Entier
+Var
+    n, m, i, j : Entier;
+    correspond : Booleen;
+Debut
+    // Retourner le plus petit indice i tel que motif apparaisse en texte[i..], ou -1
+    Retourner(-1);
+Fin;
+// === FIN ZONE EDITABLE ===
+
+Algorithme TestTrouverMotif;
+Var
+    texte[105], motif[105] : Chaine;
+Debut
+    Lire(texte);
+    Lire(motif);
+    Ecrire(TrouverMotif(texte, motif));
+Fin.""",
+        "editable_solution": """Fonction TrouverMotif(texte : Chaine, motif : Chaine) : Entier
+Var
+    n, m, i, j : Entier;
+    correspond : Booleen;
+Debut
+    n := Longueur(texte);
+    m := Longueur(motif);
+    Si m > n Alors
+        Retourner(-1);
+    FinSi
+    Pour i := 0 a n - m Faire
+        correspond := Vrai;
+        j := 0;
+        TantQue (j < m) Et correspond Faire
+            Si texte[i + j] <> motif[j] Alors
+                correspond := Faux;
+            FinSi
+            j := j + 1;
+        FinTantQue
+        Si correspond Alors
+            Retourner(i);
+        FinSi
+    FinPour
+    Retourner(-1);
+Fin;""",
+        "test_cases": _tcs([
+            ("abracadabra cada\n", "4"),
+            ("aaaaab aaab\n", "2"),
+            ("bonjour soir\n", "-1"),
+            ("abc abcdef\n", "-1"),
+            ("algorithme algo\n", "0"),
+            ("algorithme thme\n", "6"),
         ]),
     },
 ]
@@ -2153,7 +3345,8 @@ def verify_all_exercises() -> List[Dict[str, Any]]:
     from compiler.parser import compile_algo
     from web.sandbox.runner import execute_code
 
-    assert len(EXERCISES) == 30, f"Expected 30 exercises, found {len(EXERCISES)}"
+    total = len(EXERCISES)
+    assert total == 45, f"Expected 45 exercises, found {total}"
     counts = {"Easy": 0, "Medium": 0, "Hard": 0}
     verified: List[Dict[str, Any]] = []
 
@@ -2181,19 +3374,23 @@ def verify_all_exercises() -> List[Dict[str, Any]]:
             )
 
         verified.append({**ex, "full_solution": full_sol})
-        print(f"  [VERIFIED {idx:02d}/30] ({ex['difficulty']:6}) {ex['title']} — {len(results)}/{len(results)} tests OK")
+        print(f"  [VERIFIED {idx:02d}/{total}] ({ex['difficulty']:6}) {ex['title']} — {len(results)}/{len(results)} tests OK")
 
-    assert counts == {"Easy": 10, "Medium": 10, "Hard": 10}, f"Unexpected counts: {counts}"
+    assert counts == {"Easy": 15, "Medium": 15, "Hard": 15}, f"Unexpected counts: {counts}"
     return verified
 
 
 def export_solutions(verified: List[Dict[str, Any]], db_ids: Dict[str, int]) -> None:
     os.makedirs(SOLUTIONS_DIR, exist_ok=True)
     readme_lines = [
-        "# Solutions des 30 Exercices — Fonctions & Procédures (AlgoCompiler)",
+        f"# Solutions des {len(verified)} Exercices — Fonctions, Pointeurs & Chaînes (AlgoCompiler)",
         "",
         "Chaque fichier `.algo` ci-dessous contient la solution complète vérifiée (100 % des cas de test publics et cachés réussis).",
         "Toutes les solutions modifient **uniquement** le code situé entre `// === DEBUT ZONE EDITABLE ===` et `// === FIN ZONE EDITABLE ===`.",
+        "",
+        "- Exercices 01–30 : Fonctions, récursivité, enregistrements et tableaux transmis par pointeur (`T : ^Entier`)",
+        "- Exercices 31–39 : Pointeurs (`^Entier`, `^Noeud`, `^^Entier`, `Allouer`/`Liberer`, arithmétique & listes chaînées)",
+        "- Exercices 40–45 : Chaînes de caractères (`Chaine`, `Caractere`, `Longueur`, `ASCII`, recherche de motif)",
         "",
         "| # | ID DB | Difficulté | Exercice | Fichier Solution | Tests |",
         "|---|---|---|---|---|---|",
@@ -2257,18 +3454,18 @@ def seed_database(verified: List[Dict[str, Any]]) -> Dict[str, int]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify, export, and seed 30 French Functions exercises")
+    parser = argparse.ArgumentParser(description="Verify, export, and seed 45 French Functions exercises")
     parser.add_argument("--verify-only", action="store_true", help="Verify compilation and test cases without writing DB")
     args = parser.parse_args()
 
-    print("=== 1. Verifying all 30 Functions exercises & editable-zone solutions ===")
+    print("=== 1. Verifying all 45 Functions exercises & editable-zone solutions ===")
     verified = verify_all_exercises()
 
     db_ids: Dict[str, int] = {}
     if not args.verify_only:
-        print("\n=== 2. Seeding 30 exercises into Database (topic='Functions') ===")
+        print("\n=== 2. Seeding 45 exercises into Database (topic='Functions') ===")
         db_ids = seed_database(verified)
-        print(f"Seeded {len(db_ids)} problems into DB (10 Easy, 10 Medium, 10 Hard).")
+        print(f"Seeded {len(db_ids)} problems into DB (15 Easy, 15 Medium, 15 Hard).")
 
     print(f"\n=== 3. Exporting solutions to {SOLUTIONS_DIR} ===")
     export_solutions(verified, db_ids)

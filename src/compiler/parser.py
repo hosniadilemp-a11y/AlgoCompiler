@@ -270,9 +270,28 @@ class Pointer:
         return new_ptr
 
     def __sub__(self, offset):
+        if isinstance(offset, Pointer):
+            return self.index - offset.index
         new_ptr = Pointer(self.var_name, self.namespace, self.index - int(offset), self.base_var, getattr(self, 'alloc_name', self.var_name))
         new_ptr._heap_addr = self._heap_addr
         return new_ptr
+
+    def _cmp_key(self):
+        if self._heap_addr is not None:
+            return self._heap_addr + self.index
+        return self.index
+
+    def __lt__(self, other):
+        return isinstance(other, Pointer) and self._cmp_key() < other._cmp_key()
+
+    def __le__(self, other):
+        return isinstance(other, Pointer) and self._cmp_key() <= other._cmp_key()
+
+    def __gt__(self, other):
+        return isinstance(other, Pointer) and self._cmp_key() > other._cmp_key()
+
+    def __ge__(self, other):
+        return isinstance(other, Pointer) and self._cmp_key() >= other._cmp_key()
 
     def __eq__(self, other):
         if other is None:
@@ -1079,8 +1098,12 @@ def p_function_definition(p):
     for idx, (param_name, param_type) in enumerate(param_list):
         if param_name in current_subprogram_var_params:
             var_indices.add(idx)
-        if ('POINTEUR' in param_type or param_type == 'POINTEUR') and param_name not in current_subprogram_var_params:
-            clone_stmts += f"    {param_name} = {param_name}._clone() if hasattr({param_name}, '_clone') else {param_name}\n"
+        if ('POINTEUR' in param_type or param_type == 'POINTEUR' or param_type.startswith('^')) and param_name not in current_subprogram_var_params:
+            clone_stmts += (
+                f"    {param_name} = {param_name}._clone() if hasattr({param_name}, '_clone') "
+                f"else (Pointer(\"{param_name}\", locals(), index=0, base_var={param_name}) "
+                f"if _b_isinstance({param_name}, _b_list) else {param_name})\n"
+            )
             
     subprogram_var_param_indices[name] = var_indices
     current_subprogram_var_params = set()
@@ -1106,8 +1129,12 @@ def p_procedure_definition(p):
     for idx, (param_name, param_type) in enumerate(param_list):
         if param_name in current_subprogram_var_params:
             var_indices.add(idx)
-        if ('POINTEUR' in param_type or param_type == 'POINTEUR') and param_name not in current_subprogram_var_params:
-            clone_stmts += f"    {param_name} = {param_name}._clone() if hasattr({param_name}, '_clone') else {param_name}\n"
+        if ('POINTEUR' in param_type or param_type == 'POINTEUR' or param_type.startswith('^')) and param_name not in current_subprogram_var_params:
+            clone_stmts += (
+                f"    {param_name} = {param_name}._clone() if hasattr({param_name}, '_clone') "
+                f"else (Pointer(\"{param_name}\", locals(), index=0, base_var={param_name}) "
+                f"if _b_isinstance({param_name}, _b_list) else {param_name})\n"
+            )
             
     subprogram_var_param_indices[name] = var_indices
     current_subprogram_var_params = set()
@@ -1156,19 +1183,20 @@ def p_parameter_declaration_array(p):
     if len(p) == 7:
         name = p[1]
         size = int(p[3])
-        type_name = f"TABLEAU_{p[6]}_{size}"
+        base_t = p[6]
     else:
         name = p[2]
         size = int(p[4])
-        type_name = f"TABLEAU_{p[7]}_{size}"
+        base_t = p[7]
         global current_subprogram_var_params
         if 'current_subprogram_var_params' not in globals() or current_subprogram_var_params is None:
              current_subprogram_var_params = set()
         current_subprogram_var_params.add(name)
-        
+
+    type_name = 'CHAINE' if str(base_t).upper() in ('CHAINE', 'CHAINE_TYPE') else f"TABLEAU_{base_t}_{size}"
     add_variable(name, type_name)
     alloc_name = f"{scope_stack[-1]}.{name}"
-    mem_alloc.allocate(alloc_name, type_name, count=size)
+    mem_alloc.allocate(alloc_name, base_t, count=size)
     p[0] = (name, (name, type_name))
 
 def p_parameter_declaration_matrix(p):
@@ -1553,13 +1581,12 @@ def p_statement_assign(p):
 
 
 def p_statement_assign_pointer_deref(p):
-    '''statement : ID CARET ASSIGN expression SEMICOLON'''
-    ptr_name = p[1]
-    expr_code, expr_type = p[4]
-    ptr_type, _ = find_variable(ptr_name)
-    
-    # Assign to the dereferenced pointer (ptr^ := value)
-    p[0] = f"{get_indent()}{ptr_name}._set({expr_code})"
+    '''statement : expression CARET ASSIGN expression SEMICOLON'''
+    ptr_code, _ = p[1]
+    expr_code, _ = p[4]
+
+    # Assign to the dereferenced pointer (ptr^ := value or (T + i)^ := value)
+    p[0] = f"{get_indent()}({ptr_code})._set({expr_code})"
 
 # Redundant rules removed (consolidated into p_statement_assign_field)
 
@@ -1772,22 +1799,24 @@ def p_expression_binop(p):
     is_array_op = 'TABLEAU' in str(type1) or 'TABLEAU' in str(type2)
     
     if (is_ptr_op or is_array_op) and op in ['+', '-']:
+        ns_str = "locals()" if is_local_scope() else "globals()"
         # If array, convert to pointer for arithmetic
         if 'TABLEAU' in str(type1):
-            # code1 is var_name. We need to make it a Pointer
-            # But wait, code1 might be "t[i]" which is an element (ENTIER).
-            # The type1 check should prevent this unless type1 really IS 'TABLEAU_...'
-            # In p_expression_id, we return (var_name, var_type).
-            # So if type1 is TABLEAU_ENTIER, code1 is just "t".
             var_name = code1
-            code1 = f"Pointer(\"{var_name}\", locals(), index=0, base_var={var_name})"
-            type1 = 'POINTEUR'
-            
+            elem_t = _extract_array_element_type(type1)
+            code1 = f"Pointer(\"{var_name}\", {ns_str}, index=0, base_var={var_name})"
+            type1 = f'POINTEUR_{elem_t}'
+
         if 'TABLEAU' in str(type2):
-             var_name = code2
-             code2 = f"Pointer(\"{var_name}\", locals(), index=0, base_var={var_name})"
-             type2 = 'POINTEUR'
-            
+            var_name = code2
+            elem_t = _extract_array_element_type(type2)
+            code2 = f"Pointer(\"{var_name}\", {ns_str}, index=0, base_var={var_name})"
+            type2 = f'POINTEUR_{elem_t}'
+
+        if op == '-' and 'POINTEUR' in str(type1) and 'POINTEUR' in str(type2):
+            p[0] = (f"({code1} - {code2})", 'ENTIER')
+            return
+
         p[0] = (f"{code1} {op} {code2}", type1 if 'POINTEUR' in str(type1) else type2)
         return
 
@@ -1820,7 +1849,7 @@ def p_expression_binop(p):
     if op in ['==', '!=', '<', '<=', '>', '>='] and (
         'CHAINE' in str(type1).upper() or 'CHAINE' in str(type2).upper() or
         'CARACTERE' in str(type1).upper() or 'CARACTERE' in str(type2).upper()
-    ):
+    ) and not ('POINTEUR' in str(type1).upper() or 'POINTEUR' in str(type2).upper()):
         p[0] = (f"(_algo_to_string({code1}) {op} _algo_to_string({code2}))", 'BOOLEEN')
         return
 
@@ -1880,13 +1909,18 @@ def p_expression_address_array(p):
     idx_code = p[4][0]
     var_type, _ = find_variable(var_name)
     elem_type = 'UNKNOWN'
-    if var_type.startswith('TABLEAU_'):
+    if var_type.upper().startswith('POINTEUR_'):
+        elem_type = var_type[9:]
+    elif var_type.startswith('TABLEAU_'):
         elem_type = _extract_array_element_type(var_type)
     elif var_type == 'CHAINE':
         elem_type = 'CARACTERE_TYPE'
     ns = "locals()" if is_local_scope() else "globals()"
     alloc_name = f"{scope_stack[-1]}.{var_name}" if is_local_scope() else var_name
-    p[0] = (f"Pointer(\"{var_name}\", {ns}, index=int({idx_code}), base_var={var_name}, alloc_name=\"{alloc_name}\")", f"POINTEUR_{elem_type}")
+    if var_type.upper().startswith('POINTEUR_'):
+        p[0] = (f"({var_name} + int({idx_code}) if _b_isinstance({var_name}, Pointer) else Pointer(\"{var_name}\", {ns}, index=int({idx_code}), base_var={var_name}, alloc_name=\"{alloc_name}\"))", f"POINTEUR_{elem_type}")
+    else:
+        p[0] = (f"Pointer(\"{var_name}\", {ns}, index=int({idx_code}), base_var={var_name}, alloc_name=\"{alloc_name}\")", f"POINTEUR_{elem_type}")
 
 def p_expression_address_matrix(p):
     '''expression : AMPERSAND ID LBRACKET expression RBRACKET LBRACKET expression RBRACKET'''
@@ -2008,6 +2042,9 @@ def p_expression_array_access(p):
     elif base_type == 'CHAINE':
         elem_type = 'CARACTERE_TYPE'
         p[0] = (f"_algo_get_char({base_code}, int({idx_code}))", elem_type)
+    elif base_type.upper().startswith('POINTEUR_'):
+        elem_type = base_type[9:]
+        p[0] = (f"{base_code}[int({idx_code})]", elem_type)
     else:
         # Fallback for unknown types or pointers used as arrays (decay)
         p[0] = (f"{base_code}[int({idx_code})]", elem_type)

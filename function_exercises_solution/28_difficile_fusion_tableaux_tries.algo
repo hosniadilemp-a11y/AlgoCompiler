@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Procedure FusionnerTries(A[100] : Entier, nA : Entier, B[100] : Entier, nB : Entier, R[200] : Entier)
+Procedure FusionnerTries(A : ^Entier, nA : Entier, B : ^Entier, nB : Entier, R : ^Entier)
 Var
     i, j, k : Entier;
 Debut

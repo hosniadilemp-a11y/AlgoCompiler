@@ -1,5 +1,5 @@
 // === DEBUT ZONE EDITABLE ===
-Fonction CompterPositifs(T[100] : Entier, n : Entier) : Entier
+Fonction CompterPositifs(T : ^Entier, n : Entier) : Entier
 Var
     i, cpt : Entier;
 Debut
