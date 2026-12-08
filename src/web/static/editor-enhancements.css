@@ -199,6 +199,40 @@
     border: 1px solid rgba(255, 255, 0, 0.5);
 }
 
+/* Light theme overrides for CodeMirror dialog, scrollbars, and brackets */
+body.light-theme .CodeMirror-dialog {
+    background: #ffffff;
+    color: #1f2328;
+    border-color: #d0d7de;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+
+body.light-theme .CodeMirror-dialog input {
+    background: #f8fafc;
+    color: #1f2328;
+    border-color: #cbd5e1;
+}
+
+body.light-theme .CodeMirror-simplescroll-horizontal,
+body.light-theme .CodeMirror-simplescroll-vertical {
+    background: #f1f5f9;
+}
+
+body.light-theme .CodeMirror-simplescroll-horizontal div,
+body.light-theme .CodeMirror-simplescroll-vertical div {
+    background: #cbd5e1;
+}
+
+body.light-theme .CodeMirror-simplescroll-horizontal div:hover,
+body.light-theme .CodeMirror-simplescroll-vertical div:hover {
+    background: #94a3b8;
+}
+
+body.light-theme .CodeMirror-matchingbracket {
+    color: #15803d !important;
+    background: rgba(22, 163, 74, 0.16);
+}
+
 /* Status bar (if we add one later) */
 .editor-status-bar {
     background: #1e1e1e;

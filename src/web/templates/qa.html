@@ -24,6 +24,31 @@
             --qa-code-bg: #0d1117;
         }
 
+        body.light-theme {
+            --qa-bg: #ffffff;
+            --qa-border: #d0d7de;
+            --qa-text: #1f2328;
+            --qa-muted: #57606a;
+            --qa-code-bg: #f6f8fa;
+        }
+
+        body.light-theme .qa-code-textarea {
+            background: #f6f8fa;
+            color: #1f2328;
+        }
+
+        body.light-theme .qa-answer {
+            background: #f8fafc;
+        }
+
+        body.light-theme .qa-code-block pre code {
+            color: #1f2328;
+        }
+
+        body.light-theme .qa-ask-overlay {
+            background: rgba(15, 23, 42, 0.42);
+        }
+
         *, *::before, *::after { box-sizing: border-box; }
         body { 
             height: auto; 
@@ -854,5 +879,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAsk(); 
 // ── Init ──────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', loadQuestions);
 </script>
+<script src="{{ url_for('static', filename='theme.js') }}?v={{ ASSET_VERSION }}"></script>
+<script src="{{ url_for('static', filename='js/level_pill.js') }}?v={{ ASSET_VERSION }}"></script>
 </body>
 </html>

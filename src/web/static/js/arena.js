@@ -320,17 +320,20 @@
         if (canvasEl.width !== cols * cell) canvasEl.width = cols * cell;
         if (canvasEl.height !== rows * cell) canvasEl.height = rows * cell;
 
-        ctx.fillStyle = isLightTheme() ? "#0f172a" : "#020617";
+        const light = isLightTheme();
+        ctx.fillStyle = light ? "#dbe4f0" : "#020617";
         ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
 
         const grid = preview.grid;
         const mask = preview.shape_mask;
         const inner = Math.max(1, cell - 2);
+        const wallFill = light ? "#475569" : "#64748b";
+        const neutralFill = light ? "#f8fafc" : "#1e293b";
         for (let r = 0; r < rows; r++) {
             const y = r * cell + 1;
             for (let c = 0; c < cols; c++) {
                 if (mask && mask[r][c] !== 1) continue;
-                ctx.fillStyle = grid[r][c] === -1 ? "#64748b" : "#1e293b";
+                ctx.fillStyle = grid[r][c] === -1 ? wallFill : neutralFill;
                 ctx.fillRect(c * cell + 1, y, inner, inner);
             }
         }
@@ -722,17 +725,20 @@
         off.width = cols * cell;
         off.height = rows * cell;
         const octx = off.getContext("2d", { alpha: false });
-        octx.fillStyle = isLightTheme() ? "#0f172a" : "#020617";
+        const light = isLightTheme();
+        octx.fillStyle = light ? "#dbe4f0" : "#020617";
         octx.fillRect(0, 0, off.width, off.height);
 
         const initGrid = replay.initial_grid;
         const mask = replay.shape_mask;
         const inner = Math.max(1, cell - 2);
+        const wallFill = light ? "#475569" : "#64748b";
+        const neutralFill = light ? "#f8fafc" : "#1e293b";
         for (let r = 0; r < rows; r++) {
             const y = r * cell + 1;
             for (let c = 0; c < cols; c++) {
                 if (mask && mask[r][c] !== 1) continue;
-                octx.fillStyle = initGrid[r][c] === -1 ? "#64748b" : "#1e293b";
+                octx.fillStyle = initGrid[r][c] === -1 ? wallFill : neutralFill;
                 octx.fillRect(c * cell + 1, y, inner, inner);
             }
         }

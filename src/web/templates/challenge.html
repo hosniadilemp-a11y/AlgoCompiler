@@ -219,39 +219,34 @@
     </div>
 
     <!-- Live Contest Modal -->
-    <div id="live-contest-modal"
-        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; backdrop-filter: blur(4px);">
-        <div class="modal-content"
-            style="background:var(--card-bg, #1e1e1e); color:var(--text-color, #e0e0e0); width:90%; max-width:800px; border-radius:12px; padding:20px; max-height:85vh; overflow-y:auto; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--border-color, #333);">
-            <div
-                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom: 1px solid var(--border-color, #333); padding-bottom: 12px;">
-                <h3 style="margin:0; font-size: 1.4rem;"><i class="fas fa-users"
+    <div id="live-contest-modal" class="live-modal-overlay" style="display:none;">
+        <div class="modal-content live-modal-card">
+            <div class="live-modal-header">
+                <h3><i class="fas fa-users"
                         style="color:#ff9800; animation: pulse 2s infinite;"></i> Compétition en direct / Suivi des étudiants
                 </h3>
-                <button id="close-live-modal"
-                    style="background:none; border:none; color:inherit; font-size:1.8rem; cursor:pointer;">&times;</button>
+                <button id="close-live-modal" class="live-modal-close" aria-label="Fermer">&times;</button>
             </div>
 
-            <div id="live-contest-summary" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;"></div>
+            <div id="live-contest-summary" class="live-contest-summary"></div>
 
-            <div style="margin-bottom: 14px; font-size: 0.85rem; color: #8b949e; display:flex; flex-wrap:wrap; gap: 14px;">
-                <span><i class="fas fa-circle" style="color:#28a745;"></i> Réussi</span>
-                <span><i class="fas fa-circle" style="color:#ff9800;"></i> Partiel</span>
-                <span><i class="fas fa-circle" style="color:#58a6ff;"></i> En cours / Test public</span>
-                <span><i class="fas fa-circle" style="color:#e74c3c;"></i> Échoué / Erreur</span>
-                <span><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#2ecc71;"></span> En ligne maintenant</span>
+            <div class="live-legend">
+                <span><i class="fas fa-circle" style="color:#22c55e;"></i> Réussi</span>
+                <span><i class="fas fa-circle" style="color:#f59e0b;"></i> Partiel</span>
+                <span><i class="fas fa-circle" style="color:#3b82f6;"></i> En cours / Test public</span>
+                <span><i class="fas fa-circle" style="color:#ef4444;"></i> Échoué / Erreur</span>
+                <span><span class="live-dot-indicator"></span> En ligne maintenant</span>
             </div>
 
-            <table style="width:100%; text-align:left; border-collapse: collapse;">
+            <table class="live-contest-table">
                 <thead>
-                    <tr
-                        style="border-bottom: 2px solid var(--border-color, #333); background: var(--toolbar-bg, #2a2a2a);">
-                        <th style="padding:10px 12px;">Pos</th>
-                        <th style="padding:10px 12px;">Étudiant</th>
-                        <th style="padding:10px 12px;">Progression / Score</th>
-                        <th style="padding:10px 12px;">Temps</th>
-                        <th style="padding:10px 12px;">Tentatives</th>
-                        <th style="padding:10px 12px;">Statut</th>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Étudiant</th>
+                        <th>Progression / Score</th>
+                        <th>Temps</th>
+                        <th>Tentatives</th>
+                        <th>Statut</th>
                     </tr>
                 </thead>
                 <tbody id="live-contest-body">
@@ -384,56 +379,41 @@
                 if (summaryEl && data.summary) {
                     const sm = data.summary;
                     summaryEl.innerHTML = `
-                        <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(46,204,113,0.14); color:#2ecc71; border:1px solid rgba(46,204,113,0.3);"><strong>${sm.online_now || 0}</strong> en ligne</span>
-                        <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.25);"><strong>${sm.total_participants || 0}</strong> participants</span>
-                        <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(40,167,69,0.14); color:#28a745; border:1px solid rgba(40,167,69,0.3);"><strong>${sm.passed || 0}</strong> réussis</span>
-                        <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(255,152,0,0.14); color:#ff9800; border:1px solid rgba(255,152,0,0.3);"><strong>${sm.partial || 0}</strong> partiels</span>
-                        <span style="padding:4px 10px; border-radius:999px; font-size:0.82rem; background:rgba(88,166,255,0.14); color:#58a6ff; border:1px solid rgba(88,166,255,0.3);"><strong>${sm.in_progress || 0}</strong> en cours</span>
+                        <span class="live-chip live-chip-online"><strong>${sm.online_now || 0}</strong> en ligne</span>
+                        <span class="live-chip live-chip-neutral"><strong>${sm.total_participants || 0}</strong> participants</span>
+                        <span class="live-chip live-chip-pass"><strong>${sm.passed || 0}</strong> réussis</span>
+                        <span class="live-chip live-chip-partial"><strong>${sm.partial || 0}</strong> partiels</span>
+                        <span class="live-chip live-chip-progress"><strong>${sm.in_progress || 0}</strong> en cours</span>
                     `;
                 }
 
                 const tbody = document.getElementById('live-contest-body');
                 if (!data.success || !data.leaderboard || data.leaderboard.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" style="padding:20px; text-align:center; color:#888;">Aucun participant actif pour le moment. Soyez le premier !</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="6" class="live-empty-cell">Aucun participant actif pour le moment. Soyez le premier !</td></tr>';
                     return;
                 }
 
                 tbody.innerHTML = data.leaderboard.map((user, idx) => {
-                    let color = 'inherit';
-                    let bg = 'transparent';
-                    let badgeBg = 'rgba(136,136,136,0.18)';
-                    let badgeColor = '#aaa';
-                    let badgeIcon = 'fa-hourglass-half';
+                    let statusClass = 'live-status-fail';
+                    let badgeIcon = 'fa-times-circle';
 
                     if (user.status === 'Réussi') {
-                        color = '#28a745';
-                        bg = 'rgba(40,167,69,0.06)';
-                        badgeBg = 'rgba(40,167,69,0.2)';
-                        badgeColor = '#2ecc71';
+                        statusClass = 'live-status-pass';
                         badgeIcon = 'fa-check-circle';
                     } else if (user.status === 'Partiel') {
-                        color = '#ff9800';
-                        bg = 'rgba(255,152,0,0.06)';
-                        badgeBg = 'rgba(255,152,0,0.2)';
-                        badgeColor = '#ff9800';
+                        statusClass = 'live-status-partial';
                         badgeIcon = 'fa-adjust';
                     } else if (user.status === 'Test public' || user.status === 'En cours') {
-                        color = '#58a6ff';
-                        bg = 'rgba(88,166,255,0.05)';
-                        badgeBg = 'rgba(88,166,255,0.18)';
-                        badgeColor = '#58a6ff';
+                        statusClass = 'live-status-progress';
                         badgeIcon = user.status === 'Test public' ? 'fa-vial' : 'fa-code';
-                    } else {
-                        color = '#e74c3c';
-                        bg = 'rgba(231,76,60,0.05)';
-                        badgeBg = 'rgba(231,76,60,0.2)';
-                        badgeColor = '#e74c3c';
-                        badgeIcon = 'fa-times-circle';
+                    } else if (!user.status || user.status === 'En attente') {
+                        statusClass = 'live-status-idle';
+                        badgeIcon = 'fa-hourglass-half';
                     }
 
                     const onlineDot = user.is_online
-                        ? '<span title="Actif maintenant" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#2ecc71; margin-right:6px;"></span>'
-                        : '<span title="Hors ligne / inactif" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#666; margin-right:6px;"></span>';
+                        ? '<span title="Actif maintenant" class="live-dot live-dot-on"></span>'
+                        : '<span title="Hors ligne / inactif" class="live-dot live-dot-off"></span>';
 
                     let progressHtml = '';
                     if (user.attempts > 0) {
@@ -441,34 +421,34 @@
                         const testsLabel = user.tests_total > 0 ? ` (${user.tests_passed}/${user.tests_total} tests)` : '';
                         progressHtml = `
                             <div style="font-weight:600;">${pct}%<span style="font-size:0.8em; opacity:0.8;">${testsLabel}</span></div>
-                            <div style="height:5px; border-radius:999px; background:rgba(148,163,184,0.2); margin-top:4px; overflow:hidden; max-width:160px;">
-                                <div style="height:100%; width:${pct}%; background:${badgeColor};"></div>
+                            <div class="live-progress-track">
+                                <div class="live-progress-fill" style="width:${pct}%;"></div>
                             </div>
                         `;
                     } else if (user.public_total > 0) {
                         const pubPct = Math.round((user.public_passed / user.public_total) * 100);
-                        progressHtml = `<span style="font-size:0.86rem; color:#58a6ff;">Tests publics : ${user.public_passed}/${user.public_total} (${pubPct}%)</span>`;
+                        progressHtml = `<span class="live-public-progress">Tests publics : ${user.public_passed}/${user.public_total} (${pubPct}%)</span>`;
                     } else {
-                        progressHtml = `<span style="font-size:0.84rem; color:#8b949e;">Édition en cours${user.code_lines ? ` (${user.code_lines} lignes)` : ''}</span>`;
+                        progressHtml = `<span class="live-editing-label">Édition en cours${user.code_lines ? ` (${user.code_lines} lignes)` : ''}</span>`;
                     }
 
                     const timeLabel = user.is_elapsed_live
                         ? `<span style="opacity:0.85;">En cours · ${formatLiveDuration(user.time_taken)}</span>`
                         : formatLiveDuration(user.time_taken);
 
-                    let statusBadge = `<span style="font-size:0.8rem; background:${badgeBg}; color:${badgeColor}; padding:3px 8px; border-radius:12px; font-weight:600; white-space:nowrap;"><i class="fas ${badgeIcon}"></i> ${safeLiveEscape(user.status)}</span>`;
+                    let statusBadge = `<span class="live-status-badge"><i class="fas ${badgeIcon}"></i> ${safeLiveEscape(user.status)}</span>`;
                     if (user.trying_again) {
-                        statusBadge += ' <span style="font-size:0.75rem; background:rgba(0,123,255,0.2); color:#58a6ff; padding:2px 6px; border-radius:10px; white-space:nowrap;"><i class="fas fa-sync fa-spin" style="font-size:0.65rem;"></i> Retente</span>';
+                        statusBadge += ' <span class="live-retrying-badge"><i class="fas fa-sync fa-spin" style="font-size:0.65rem;"></i> Retente</span>';
                     }
 
                     return `
-                        <tr style="border-bottom: 1px solid var(--border-color, #333); background: ${bg}; transition: background 0.3s; color: ${color};">
-                            <td style="padding:10px 12px; font-weight:bold;">${idx + 1}</td>
-                            <td style="padding:10px 12px; font-weight:bold;">${onlineDot}${safeLiveEscape(user.name)}</td>
-                            <td style="padding:10px 12px;">${progressHtml}</td>
-                            <td style="padding:10px 12px; white-space:nowrap;">${timeLabel}</td>
-                            <td style="padding:10px 12px;">${user.attempts}</td>
-                            <td style="padding:10px 12px;">${statusBadge}</td>
+                        <tr class="live-row ${statusClass}">
+                            <td class="live-cell live-cell-strong">${idx + 1}</td>
+                            <td class="live-cell live-cell-strong">${onlineDot}${safeLiveEscape(user.name)}</td>
+                            <td class="live-cell">${progressHtml}</td>
+                            <td class="live-cell" style="white-space:nowrap;">${timeLabel}</td>
+                            <td class="live-cell">${user.attempts}</td>
+                            <td class="live-cell">${statusBadge}</td>
                         </tr>
                     `;
                 }).join('');
@@ -510,8 +490,8 @@
 
     <!-- Extra Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="{{ url_for('static', filename='theme.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/level_pill.js') }}"></script>
+    <script src="{{ url_for('static', filename='theme.js') }}?v={{ ASSET_VERSION }}"></script>
+    <script src="{{ url_for('static', filename='js/level_pill.js') }}?v={{ ASSET_VERSION }}"></script>
 
 
     <script src="{{ url_for('static', filename='script.js') }}?v={{ ASSET_VERSION }}"></script>

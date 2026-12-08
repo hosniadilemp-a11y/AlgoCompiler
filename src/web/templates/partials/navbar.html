@@ -30,7 +30,7 @@
     }
 
     /* Dark mode override for toast */
-    body.dark-theme .toast-notification {
+    body:not(.light-theme) .toast-notification {
         background: #252526;
         color: #e4e4e4;
         border: 1px solid #333;
@@ -69,7 +69,7 @@
         color: var(--text-secondary, #666);
     }
 
-    body.dark-theme .toast-message {
+    body:not(.light-theme) .toast-message {
         color: #aaa;
     }
 
@@ -87,7 +87,7 @@
         color: var(--text-color, #333);
     }
 
-    body.dark-theme .toast-close:hover {
+    body:not(.light-theme) .toast-close:hover {
         color: #fff;
     }
 
@@ -110,7 +110,7 @@
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
     }
 
-    body.dark-theme .nav-badge {
+    body:not(.light-theme) .nav-badge {
         border-color: #1e1e1e;
     }
 </style>

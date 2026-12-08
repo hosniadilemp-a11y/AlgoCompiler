@@ -444,6 +444,12 @@ body.arena-page {
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
 }
 
+body.light-theme #arenaCanvas,
+body.light-theme #admPreviewCanvas {
+    background: #e2e8f0;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
 .scrubber-bar {
     width: 100%;
     display: flex;
@@ -532,6 +538,10 @@ body.arena-page {
 .swatch.neutral { background: #1e293b; border: 1px solid #475569; }
 .swatch.wall { background: #64748b; }
 .swatch.void { background: #020617; border: 1px dashed #334155; }
+
+body.light-theme .swatch.neutral { background: #f8fafc; border: 1px solid #94a3b8; }
+body.light-theme .swatch.wall { background: #475569; }
+body.light-theme .swatch.void { background: #dbe4f0; border: 1px dashed #94a3b8; }
 
 .seq-bar {
     display: flex;

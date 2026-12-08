@@ -8,6 +8,11 @@
     --text-primary: #c9d1d9;
     --text-secondary: #8b949e;
     --border: #21262d;
+    --border-color: #30363d;
+    --panel-bg: #161b22;
+    --card-bg: #161b22;
+    --toolbar-bg: #1f2631;
+    --text-color: #e6edf3;
     --console-bg: #010409;
     --font-mono: 'Fira Code', monospace;
     --font-sans: 'Inter', sans-serif;
@@ -23,6 +28,11 @@ body.light-theme {
     --text-secondary: #444d56;
     /* Darker for better contrast */
     --border: #d0d7de;
+    --border-color: #d0d7de;
+    --panel-bg: #ffffff;
+    --card-bg: #ffffff;
+    --toolbar-bg: #eef3fb;
+    --text-color: #1f2328;
     --console-bg: #ffffff;
     --shadow-glow: 0 0 15px rgba(9, 105, 218, 0.15);
 }
@@ -1284,6 +1294,58 @@ kbd {
     font-size: 11px;
     opacity: 0.65;
     white-space: nowrap;
+}
+
+body.light-theme #transpiled-output {
+    background-color: #f8fafc !important;
+    color: #5b21b6 !important;
+}
+
+body.light-theme .pane {
+    border-color: #d0d7de;
+}
+
+body.light-theme .filename-input:focus,
+body.light-theme .filename-input:hover {
+    background-color: #eef3fb;
+    border-color: #b6c4d6;
+}
+
+body.light-theme .editor-status-bar {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border-top-color: #d0d7de !important;
+}
+
+body.light-theme .status-sep {
+    color: #cbd5e1;
+}
+
+body.light-theme kbd {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+
+body.light-theme .CodeMirror-hints {
+    background: #ffffff;
+    border: 1px solid #d0d7de;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+body.light-theme .CodeMirror-hint {
+    color: #1e293b;
+}
+
+body.light-theme .CodeMirror-hint-active {
+    background: rgba(9, 105, 218, 0.12);
+    color: #0969da;
+}
+
+body.light-theme .hint-badge {
+    color: #1e293b;
+    border-color: rgba(15, 23, 42, 0.14);
+    background: rgba(15, 23, 42, 0.05);
 }
 
 .algo-snippet-stop {
